@@ -1,3 +1,4 @@
+import VoiceCoach from './VoiceCoach'
 import React, { useLayoutEffect, useRef } from 'react'
 import {
   ArrowLeft,
@@ -12,6 +13,7 @@ import {
 } from 'lucide-react'
 import * as c from '../training/runtime'
 import { scene, title, lessons, parts } from './common'
+import { checklist, experiment, pointTo } from '../training/focus'
 
 const chapters = [
   [0, '开场'],
@@ -120,16 +122,20 @@ function Film({ day }) {
         <aside className="panel">
           <span className="meta">看片练习　/　01:04</span>
           <h2 className="mt">{lesson.term}</h2>
-          <p className="txt">{lesson.why}</p>
-          {lesson.lens.map((text, i) => (
-            <div key={i} className="focusLine">
-              <b>
-                {'ABC'[i]}　{lesson.names[i]}
-              </b>
-              <span>{text}</span>
-            </div>
-          ))}
-          <div className="mt info">{lesson.try}</div>
+          <p className="txt">{experiment(day, lesson).question}</p>
+          <details open={record.watched || undefined} className="decode">
+            <summary>先想好你的判断，再展开看导演分析</summary>
+            <p className="txt">{lesson.why}</p>
+            {lesson.lens.map((text, i) => (
+              <div key={i} className="focusLine">
+                <b>
+                  {'ABC'[i]}　{lesson.names[i]}
+                </b>
+                <span>{text}</span>
+              </div>
+            ))}
+            <div className="mt info">{lesson.try}</div>
+          </details>
           {!record.watched && (
             <button className="mt" id="seen" onClick={finish}>
               我已完整看过
@@ -149,8 +155,9 @@ function Practice({ day, part }) {
     <details className="practice">
       <summary>
         <ListChecks size={18} />
-        本节练习计划 · {t} 分钟
+        本节时间安排 · {t} 分钟
       </summary>
+      <p className="note">勾选只用来安排时间，课程进度根据上面的练习记录更新。</p>
       {c.practiceTasks(day, part).map((text, k) => {
         const id = 'todo' + part + '_' + k
         return (
@@ -182,7 +189,7 @@ function ExerciseHost() {
 function FirstDay({ hours, part }) {
   const frame = useRef(null),
     observer = useRef(null)
-  const src = useRef(`day1.html?embedded=1&h=${hours}&p=${part}&task=1`)
+  const src = useRef(`day1.html?embedded=1&h=${hours}&p=${part}&task=2`)
   useLayoutEffect(() => () => observer.current?.disconnect(), [])
   function resize() {
     const el = frame.current,
@@ -211,37 +218,131 @@ function FirstDay({ hours, part }) {
   )
 }
 
+function LessonFocus({ day, part, steps }) {
+  const lesson = scene(day),
+    z = c.rec(day)
+  const first = steps.findIndex(([done]) => !done)
+  let [heading, help] = c.exerciseInfo(day, part)
+  if (part === 2) {
+    heading = experiment(day, lesson).question
+    help =
+      day === 23
+        ? '听完留一条，再换一条比先后。'
+        : day === 7
+          ? '先留一张。换个版本，看同一帧里手和瓶子的位置。'
+          : '留一张，再换个拍法，对照同一时刻。'
+  } else if (part === 3) {
+    heading = '把「' + lesson.scene + '」的四个动作接起来'
+    help = '按发生顺序点画面。选错了，点下方已选的格子撤回。'
+  } else if (part === 5) {
+    heading = '同一段素材，剪出两种意思'
+    help = day === 23 ? '拖动进度条，点另一轨换脚步声。' : '点小窗选开场，拖动进度条再换镜头。'
+  } else if (part === 6) {
+    heading = day >= 24 ? '我的毕业片 · 第 ' + (day - 23) + ' 步' : '今天要拍什么？'
+  } else if (part === 7) {
+    heading = '观众在哪一刻看懂了？'
+    help = '先偷偷写下预测。放一遍，听完对方的原话，再决定改哪一处。独练可以选自查。'
+  }
+  return (
+    <section className="lesson-focus">
+      <div className="exercise-title">
+        <h2>{heading}</h2>
+        <p>
+          {help}
+          {part === 2 && day === 4 && (
+            <button className="plain link-lab" onClick={() => pointTo('#axisLab')}>
+              试摆六个机位 ↓
+            </button>
+          )}
+          {part === 2 && day === 7 && (
+            <button className="plain link-lab" onClick={() => pointTo('#cutPoints')}>
+              逐帧看切点 ↓
+            </button>
+          )}
+        </p>
+      </div>
+      {part !== 5 && steps.length > 1 && (
+        <div className="task-steps" role="group" aria-label="本节步骤">
+          {steps.map(([done, name, selector], i) => (
+            <button
+              key={i}
+              className={done ? 'done' : ''}
+              aria-current={i === first ? 'true' : undefined}
+              onClick={() => {
+                if (part === 6 && i === 0) {
+                  const empty = z.board.findIndex((s) => !s.pic && !s.caption.trim())
+                  if (empty >= 0) document.querySelector('[data-shot="' + empty + '"]')?.click()
+                }
+                pointTo(selector)
+              }}
+            >
+              <b>{done ? '✓' : i + 1}</b>
+              {name}
+            </button>
+          ))}
+        </div>
+      )}
+      {part === 6 && (
+        <div className="call-sheet">
+          <span>今日交付　{c.month[day - 1][6]}</span>
+          <button className="plain" onClick={() => pointTo('#fieldwork')}>
+            看实拍清单 ↓
+          </button>
+        </div>
+      )}
+      {part === 6 && day >= 24 && (
+        <button className="document-link" onClick={() => pointTo('#cap-stage')}>
+          <b>毕业片记录 · {c.capstoneStatus(day).summary}</b>
+          <span>{c.capstoneStatus(day).proof}</span>
+          <ArrowRight size={17} />
+        </button>
+      )}
+      {part === 7 && [9, 15, 23, 30].includes(day) && (
+        <button className="document-link" onClick={() => pointTo('#exam')}>
+          <b>阶段复测</b>
+          <span>
+            {Number.isInteger(z.checks.diagnosis) ? '查看复测建议' : '复盘后，用另一场戏检验今天的判断'}
+          </span>
+          <ArrowRight size={17} />
+        </button>
+      )}
+    </section>
+  )
+}
+
 function Exercise({ day, part }) {
-  const [heading, help] = c.exerciseInfo(day, part),
-    complete = c.gates(day)[part]
+  const complete = c.gates(day)[part],
+    steps = checklist(part, c.rec(day), day),
+    missing = steps.find(([done]) => !done)
   return (
     <>
-      {[0, 1, 4].includes(part) ? (
-        <>
-          {part === 1 ? <Film day={day} /> : <ExerciseHost />}
-          <div className="guided-plan">
-            <Practice day={day} part={part} />
-          </div>
-        </>
-      ) : (
-        <>
-          <div className="exercise-title">
-            <h2>{heading}</h2>
-            <p>{help}</p>
-          </div>
-          <Practice day={day} part={part} />
-          <ExerciseHost />
-        </>
-      )}
+      {![0, 1, 4].includes(part) && <LessonFocus day={day} part={part} steps={steps} />}
+      {part === 1 ? <Film day={day} /> : <ExerciseHost />}
+      <div className="guided-plan">
+        <Practice day={day} part={part} />
+      </div>
       <div className="bar advance">
-        <span className={complete ? 'gold' : 'muted'}>{complete ? '✓ 本节已完成' : required[part]}</span>
+        {complete ? (
+          <span className="gold">✓ 本节已完成</span>
+        ) : (
+          <button
+            className="plain missing"
+            onClick={() => {
+              if (document.querySelector('.watch-brief:not([hidden])')) return pointTo('.watch-start')
+              if (part === 5 && missing?.[2].includes('data-ed')) document.querySelector(missing[2])?.click()
+              pointTo(missing?.[2] || '#stage')
+            }}
+          >
+            {required[part]}　↑
+          </button>
+        )}
         <div className="actions">
           <button onClick={() => (part ? c.go(day, part - 1) : c.go(day - 1, 7))}>
             <ArrowLeft size={16} />
             {part ? '上一节' : '前一天'}
           </button>
           <button
-            className="primary"
+            className={complete ? 'primary' : 'skip'}
             onClick={() => (part < 7 ? c.go(day, part + 1) : day === 30 ? c.nav('#works') : c.go(day + 1, 0))}
           >
             {part < 7
@@ -303,6 +404,7 @@ export default function Classroom({ session }) {
           )
         })}
       </div>
+      <VoiceCoach day={d} part={part} />
       {d === 1 ? (
         <>
           <FirstDay hours={hours} part={part} />

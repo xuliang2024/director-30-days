@@ -1,0 +1,208 @@
+.voice-strip {
+  position: sticky;
+  top: 0;
+  z-index: 8;
+  max-width: 100%;
+  margin: 0 0 14px;
+  padding: 6px 9px;
+  border: 1px solid #ffffff18;
+  border-radius: 12px;
+  background: #1a1b1ef7;
+  backdrop-filter: blur(12px);
+}
+.voice-strip.speaking {
+  border-color: #d6a14d61;
+}
+.voice-controls,
+.voice-controls button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.voice-controls button {
+  justify-content: center;
+  min-height: 36px;
+  padding: 6px 11px;
+  font-size: 14px;
+  white-space: nowrap;
+  color: #c8cad1;
+  background: none;
+  border: 0;
+  font-weight: 540;
+}
+.voice-controls button.voice-go {
+  min-width: 95px;
+  background: #ffbe5620;
+  color: #ffc164;
+  font-weight: 620;
+}
+.voice-controls button.voice-auto {
+  margin-left: auto;
+}
+.voice-auto i {
+  width: 29px;
+  height: 17px;
+  background: #505157;
+  position: relative;
+  border-radius: 12px;
+}
+.voice-auto i:after {
+  content: '';
+  width: 13px;
+  height: 13px;
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  background: #d8d8dd;
+  border-radius: 100%;
+}
+.voice-auto[aria-checked='true'] i {
+  background: #ffc164;
+}
+.voice-auto[aria-checked='true'] i:after {
+  left: 14px;
+  background: #2d2416;
+}
+.voice-strip p {
+  font-size: 14px;
+  margin: 5px 6px 4px;
+  line-height: 1.6;
+  color: #f4dab3;
+}
+.voice-mic {
+  box-shadow: inset 0 0 0 1px #ffffff20;
+}
+.voice-dialog .modal-content p,
+.voice-dialog ul {
+  font-size: 15px;
+  color: #cecdd0;
+  line-height: 1.72;
+  margin: 14px 0;
+}
+.voice-dialog .modal-content ul {
+  padding: 14px 16px;
+  list-style: none;
+  border-radius: 10px;
+  background: #101113;
+}
+.voice-dialog .modal-content [role='status'] {
+  color: #ffd596;
+}
+.voice-dialog .modal-content [role='status']:empty {
+  margin: 8px 0;
+}
+.classroom :is(canvas, video, watch-card, button, input, textarea) {
+  scroll-margin-top: 63px;
+}
+@media (max-width: 690px) {
+  .voice-strip {
+    padding: 4px 6px;
+    margin: 0 0 10px;
+    top: env(safe-area-inset-top, 0px);
+  }
+  .voice-controls,
+  .voice-controls button {
+    gap: 5px;
+  }
+  .voice-controls button {
+    font-size: 13px;
+    padding: 6px 8px;
+    min-height: 36px;
+  }
+  .voice-controls button.voice-go {
+    min-width: 76px;
+  }
+  .voice-controls button.voice-restart {
+    padding: 6px;
+  }
+  .voice-strip p {
+    font-size: 13px;
+    margin: 6px 5px;
+  }
+}
+@media (max-width: 370px) {
+  .voice-controls .voice-mic span {
+    display: none;
+  }
+  .voice-controls button.voice-mic {
+    width: 34px;
+  }
+  .voice-controls button.voice-auto {
+    padding: 6px 4px;
+  }
+}
+@media (max-height: 490px) {
+  .voice-strip {
+    position: relative;
+  }
+}
+.voice-dialog audio {
+  display: block;
+  width: 100%;
+  height: 42px;
+  margin: 7px 0;
+}
+.feature-meta button.welcome-voice {
+  color: #fff5e6;
+  font-size: inherit;
+  gap: 5px;
+  min-height: 32px;
+  padding: 0 3px;
+}
+.feature-meta button.welcome-voice[aria-checked='true'] {
+  color: #ffd38c;
+}
+@media (max-width: 430px) {
+  .feature-meta button.welcome-voice {
+    gap: 3px;
+    padding: 0;
+  }
+  .feature-meta {
+    flex-wrap: wrap;
+    row-gap: 1px;
+  }
+  .feature-meta i {
+    margin: 0 2px;
+  }
+}
+@media (max-width: 350px) {
+  .feature-meta i:last-of-type {
+    display: none;
+  }
+  .feature-meta button.welcome-voice {
+    margin-left: 3px;
+  }
+}
+
+.voice-modes {
+  display: flex;
+  gap: 6px;
+  margin: 14px 0;
+}
+.voice-modes button {
+  flex: 1;
+}
+.voice-modes [aria-pressed='true'] {
+  color: #ffd38c;
+  border-color: #ffc16466;
+  background: #ffbe561c;
+}
+.voice-notes label {
+  display: block;
+  color: #cecdd0;
+  font-size: 14px;
+  margin: 12px 0;
+}
+.voice-notes select,
+.voice-notes textarea {
+  display: block;
+  margin: 6px 0 0;
+  width: 100%;
+  font-size: 16px;
+  min-width: 0;
+  padding: 8px;
+  background: #101113;
+  border: 1px solid #ffffff22;
+  color: #eee;
+  border-radius: 8px;
+}

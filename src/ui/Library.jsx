@@ -1,5 +1,7 @@
-import React, { useState } from 'react'
+import React, { useLayoutEffect, useState, useSyncExternalStore } from 'react'
 import {
+  Volume2,
+  VolumeX,
   Search,
   ChevronDown,
   ChevronRight,
@@ -16,6 +18,25 @@ import {
 import * as c from '../training/runtime'
 import { scene, title, phases, Meter, Art, begun, total, Hours } from './common'
 
+import { toggleWelcome, subscribe, snapshot, silence } from './lessonVoice'
+
+function Welcome() {
+  const { auto } = useSyncExternalStore(subscribe, snapshot)
+  useLayoutEffect(() => () => silence(), [])
+  const Icon = auto ? Volume2 : VolumeX
+  return (
+    <button
+      className="plain welcome-voice"
+      role="switch"
+      aria-label="自动语音讲解"
+      aria-checked={auto}
+      onClick={toggleWelcome}
+    >
+      <Icon size={16} />
+      语音{auto ? '开' : '关'}
+    </button>
+  )
+}
 function Spotlight() {
   const i = c.resumeDay(),
     ongoing = begun(i),
@@ -36,6 +57,8 @@ function Spotlight() {
           {ongoing ? `第 ${p + 1} 节 · ${(i === 1 ? c.firstLabel : c.labels)[p]}` : '8 节训练'}
           <i />
           <Hours />
+          <i />
+          <Welcome />
         </div>
         <div className="actions">
           <button className="primary" onClick={() => c.go(i)}>

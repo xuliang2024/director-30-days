@@ -1,6 +1,7 @@
 import curriculum from './curriculum.json'
 import { S } from './scenes'
 import { audioTake } from './foley'
+import { experiment, pointTo } from './focus'
 const { standards, sources, month, coaching } = curriculum
 const $ = (id) => document.getElementById(id),
   all = (s) => [...document.querySelectorAll(s)],
@@ -446,7 +447,7 @@ function watchClip({ label, question, hint, player, review, action, alternative,
 }
 function pilot() {
   $('stage').innerHTML =
-    `<div class=split><div><div class=clip>${can('blind')}<button class="l primary" id=mark>记下这一刻</button></div>${controls(true)}</div>
+    `<div class=split><div class=mark-player><div class=clip>${can('blind')}</div><button class="l primary" id=mark>记下这一刻</button>${controls(true)}</div>
  <aside class=panel><div class=meta>我的观察</div><div id=feel class=mt></div>
  ${note('first', '你以为接下来会发生什么？', '凭感觉说一句，也可以先留空。')}<div class="row mt">${B('part', '看三种拍法 →', 1, 's')}</div></aside></div>`
   const p = player(
@@ -456,6 +457,7 @@ function pilot() {
       end: () => {
         R.seen = true
         result()
+        document.dispatchEvent(new Event('studio:watched'))
       },
     },
   )
@@ -499,20 +501,25 @@ function pilot() {
 }
 function lab() {
   let v = R.cam || 0,
-    freeze = R.labFrame ?? Math.round(24 * lesson.beats[1][0]),
+    freeze = R.labFrame ?? experiment(d, lesson).frame,
     crop = { x: 480, y: 270, z: 1 }
-  $('stage').innerHTML =
-    `<div class=split><div><div class=clip>${can('monitor')}<span class=cap id=liveName></span></div>${controls()}<div class="grid3 tight mt" id=cams>${lesson.names.map((k, i) => `<button class=thumb data-cam=${i}>${can('v' + i, 288)}<span>${'ABC'[i]}　${k}</span></button>`).join('')}</div>
- <div class=control><small>裁切</small><input id=zoom aria-label="数码裁切" type=range min=100 max=260 value=100><button class=s id=reframe>恢复画幅</button></div><small>点大画面移动取景中心，拖滑杆推近。只改变裁切范围。</small></div>
- <aside class=panel><div class=meta>场记板　/　对照两张画面</div><p id=sense></p><div class=row>${lesson.beats.map(([t, label], i) => `<button data-beat="${t}" class=s>${label}</button>`).join('')}</div>
+  const auditioned = new Set()
+  const takeName = (k) => (d === 23 ? '试听 ' : '画面 ') + 'ABC'[k]
+  $('stage').innerHTML = `<div class=split><div class=lab-player><div class=clip>${can('monitor')}</div>
+ <div class="cue-action"><span id="captureHint" role="status"></span><button class="primary" id="capture"></button></div>
+ <div class="grid3 tight" id=cams>${lesson.names.map((_, i) => `<button class=thumb data-cam=${i}>${can('v' + i, 288)}<span>${takeName(i)}</span></button>`).join('')}</div>
+ ${controls()}
+ <details class="mt extras"><summary>调整取景与裁切</summary><small id=liveName></small>
+ <div class=control><small>裁切</small><input id=zoom aria-label="数码裁切" type=range min=100 max=260 value=100><button class=s id=reframe>恢复画幅</button></div><small>点大画面移动取景中心，拖滑杆推近。只改变裁切范围。</small></details></div>
+ <aside class=panel><div class=meta>场记板　/　${d === 23 ? '对照两条声音' : '对照两张画面'}</div><details class="extras"><summary>想好自己的判断，再看这一版的提示</summary><p id=sense></p></details><div class=row>${lesson.beats.map(([t, label], i) => `<button data-beat="${t}" class=s>${label}</button>`).join('')}</div>
  ${d === 23 ? '<div class=mt><b>移动脚步声</b><p class=note>示范为单声道。听声音强弱和先后，左右位置靠画面推断。</p><div class=control><input id=shift aria-label="脚步声偏移" type=range min=-60 max=55 value=0><output id=by>0 秒</output></div><button class=s id=closed>遮画面听</button></div>' : ''}
  <div class="grid2 mt">${array(2)
    .map(
      (i) =>
-       `<div>${can('snap' + i, 320)}<small id="snapInfo${i}"></small><div class=row><button class=s data-snap=${i}>留第 ${i + 1} 张</button></div></div>`,
+       `<div>${can('snap' + i, 320)}<small id="snapInfo${i}"></small><div class=row><button class=s data-snap=${i}>留第 ${i + 1} ${d === 23 ? '条' : '张'}</button>${d === 23 ? `<button class=s data-hear="${i}" hidden>重听</button>` : ''}</div></div>`,
    )
    .join('')}</div>
- ${note('diff', d === 23 ? '换一条声音，你提前知道了什么？' : '两张画面让你多知道了什么？', d === 23 ? '脚步在她抬头前还是抬头后？' : '比如，动作更清楚了，但方向变得难判断。')}<small>先在同一秒切换版本，再逐帧比较动作。</small></aside></div>`
+ ${note('diff', d === 23 ? '换一条声音，你提前知道了什么？' : '两张画面让你多知道了什么？', d === 23 ? '脚步在她抬头前还是抬头后？' : '比如，动作更清楚了，但方向变得难判断。')}<small>${d === 23 ? '点「重听」会按保存时的脚步偏移从头播放。' : '先在同一秒切换版本，再逐帧比较动作。'}</small></aside></div>`
   let hide = false,
     mono = false
   if (d === 4) {
@@ -520,23 +527,28 @@ function lab() {
     axisBind()
   }
   if (d === 22) {
-    $('stage').querySelector('.control:last-of-type')?.classList.add('lab-controls')
-    $('reframe').insertAdjacentHTML('afterend', '<button class=s id=mono>去色比较</button>')
+    $('reframe')
+      .closest('details')
+      .insertAdjacentHTML('beforebegin', '<button class="s mt" id=mono>去色比较</button>')
     $('mono').onclick = () => {
       mono = !mono
       $('mono').textContent = mono ? '恢复彩色' : '去色比较'
       for (let id of ['monitor', 'v0', 'v1', 'v2']) $(id).style.filter = mono ? 'grayscale(1)' : ''
     }
-    $('reframe').parentNode.insertAdjacentHTML(
-      'afterend',
-      '<p class=note>示范同时换了光位、亮度和色调。去色后只比较明暗分布。实拍时固定机位、曝光和白平衡，每轮只改一项。</p>',
-    )
+    $('reframe')
+      .closest('details')
+      .insertAdjacentHTML(
+        'afterend',
+        '<p class=note>示范同时换了光位、亮度和色调。去色后只比较明暗分布。实拍时固定机位、曝光和白平衡，每轮只改一项。</p>',
+      )
   }
   if (d === 7) {
-    $('reframe').parentNode.insertAdjacentHTML(
-      'afterend',
-      '<div class="info mt">唯一差别是从瓶身近景切回中景的时间。选一帧，再点 A、B、C 对比。每秒 24 帧，从第 0 帧算起。<div class="row mt" id="cutPoints"></div></div>',
-    )
+    $('reframe')
+      .closest('details')
+      .insertAdjacentHTML(
+        'afterend',
+        '<div class="info mt">唯一差别是从瓶身近景切回中景的时间。选一帧，再点 A、B、C 对比。每秒 24 帧，从第 0 帧算起。<div class="row mt" id="cutPoints"></div></div>',
+      )
     for (const f of [79, 80, 84, 88]) {
       let b = document.createElement('button')
       b.className = 's'
@@ -557,19 +569,64 @@ function lab() {
         g.fillText('等一等，脚步停了多久？', 300, 275)
       }
       if (!playing || f % 2 === 0) for (let i = 0; i < 3; i++) paint($('v' + i), d, f / 24, i)
-      $('liveName').textContent = lesson.names[v] + '　·　' + crop.z.toFixed(1) + '×'
+      if (d === 23 && playing && !auditioned.has(v)) {
+        auditioned.add(v)
+        updateCapture()
+      }
+      $('liveName').textContent = takeName(v) + '　·　' + crop.z.toFixed(1) + '×'
       R.labFrame = f
     },
     () => [[0, v]],
     { f: freeze, shift: () => +$('shift')?.value / 100 || 0 },
   )
   function set(k) {
+    if (d !== 23 && R.slots[0] && !R.slots[1] && R.slots[0].v !== k) p.seek(R.slots[0].f)
     v = R.cam = k
-    all('[data-cam]').forEach((b, i) => b.classList.toggle('sel', k === i))
-    $('sense').textContent = lesson.lens[v]
+    all('[data-cam]').forEach((b, i) => {
+      b.classList.toggle('sel', k === i)
+      b.setAttribute('aria-pressed', String(k === i))
+    })
+    $('sense').textContent = 'ABC'[v] + ' · ' + lesson.names[v] + '。' + lesson.lens[v]
+    updateCapture()
     p.refresh()
     p.sound()
     sync()
+  }
+  function updateCapture() {
+    const [a, b] = R.slots
+    const sound = d === 23,
+      unit = sound ? '条' : '张'
+    if (sound && !b && a?.v !== v && !auditioned.has(v)) {
+      $('captureHint').textContent = '先听一遍，再留作对照。'
+      $('capture').textContent = '▶ 听 ' + 'ABC'[v]
+      return
+    }
+    $('captureHint').textContent =
+      a && b
+        ? sound
+          ? '已留两条，可以分别重听。'
+          : '两张都留下了，对照看差别。'
+        : !a
+          ? sound
+            ? '听听她抬头时，脚步响了没有。'
+            : '点小窗换拍法，也可以拖动选时刻。'
+          : a.v === v
+            ? sound
+              ? '再换一条，比较声音的早晚。'
+              : '换个版本，比较同一刻。'
+            : sound
+              ? '听听这次哪里变了。'
+              : '比较这次的画面，再留一张。'
+    $('capture').textContent =
+      a && b
+        ? '写下差别 ↓'
+        : a && a.v === v
+          ? sound
+            ? '▶ 听下一条'
+            : '切到另一版'
+          : !a
+            ? '留第一' + unit
+            : '留第二' + unit
   }
   function showSlots() {
     R.slots.forEach((o, i) => {
@@ -577,20 +634,67 @@ function lab() {
         paint($('snap' + i), d, o.f / 24, o.v, o.crop)
         $('snap' + i).style.filter = o.mono ? 'grayscale(1)' : ''
       }
+      document.querySelector('[data-snap="' + i + '"]').textContent =
+        (o ? '替换' : '留') + '第 ' + (i + 1) + (d === 23 ? ' 条' : ' 张')
+      if (d === 23) document.querySelector('[data-hear="' + i + '"]').hidden = !o
       $('snapInfo' + i).textContent = o
-        ? 'ABC'[o.v] + '　' + sec(o.f) + (d === 23 ? '　' + o.shift + 's' : o.mono ? '　去色' : '')
-        : '等待取景'
+        ? 'ABC'[o.v] + '　' + sec(o.f) + (d === 23 ? '　偏移 ' + (o.shift || 0) + 's' : o.mono ? '　去色' : '')
+        : d === 23
+          ? '等待试听'
+          : '等待取景'
     })
   }
-  all('[data-cam]').forEach((b, i) => (b.onclick = () => set(i)))
+  all('[data-cam]').forEach(
+    (b, i) =>
+      (b.onclick = () => {
+        set(i)
+        if (d === 23) {
+          p.seek(0)
+          p.play()
+        }
+      }),
+  )
   all('[data-snap]').forEach(
     (b, i) =>
       (b.onclick = () => {
-        R.slots[i] = { f: p.f, v, mono, crop: { ...crop }, shift: +$('shift')?.value / 100 || 0 }
+        p.stop()
+        const shot = { f: p.f, v, mono, crop: { ...crop }, shift: +$('shift')?.value / 100 || 0 }
+        const other = R.slots[1 - i]
+        if (
+          d === 23
+            ? other && other.v === shot.v && other.shift === shot.shift
+            : JSON.stringify(shot) === JSON.stringify(other)
+        ) {
+          notify(
+            d === 23 ? '两条声音相同。切换版本或移动脚步声再留。' : '两张画面相同。换一个版本或调整取景再留。',
+          )
+          return
+        }
+        R.slots[i] = shot
         showSlots()
+        updateCapture()
         sync()
       }),
   )
+  $('capture').onclick = () => {
+    const [a, b] = R.slots
+    if (a && b) return pointTo('[data-text="diff"]')
+    if (d === 23 && a?.v !== v && !auditioned.has(v)) {
+      p.seek(0)
+      p.play()
+      return
+    }
+    if (a && v === a.v) {
+      p.seek(a.f)
+      set((v + 1) % 3)
+      if (d === 23) {
+        p.seek(0)
+        p.play()
+      }
+      return
+    }
+    document.querySelector('[data-snap="' + (a ? 1 : 0) + '"]').click()
+  }
   all('[data-beat]').forEach((b) => (b.onclick = () => p.seek(24 * +b.dataset.beat)))
   function fit() {
     crop.x = cap(crop.x, 480 / crop.z, 960 - 480 / crop.z)
@@ -615,6 +719,19 @@ function lab() {
     fit()
   }
   if (d === 23) {
+    all('[data-hear]').forEach(
+      (btn, i) =>
+        (btn.onclick = () => {
+          const o = R.slots[i]
+          if (!o) return
+          $('shift').value = Math.round((o.shift || 0) * 100)
+          $('by').textContent = (o.shift || 0) + ' 秒'
+          p.seek(0)
+          set(o.v)
+          pointTo('#monitor')
+          p.play()
+        }),
+    )
     $('shift').oninput = (e) => {
       $('by').textContent = e.target.value / 100 + ' 秒'
     }
@@ -651,8 +768,10 @@ function puzzle() {
     let correct = sequence.join('') === '0123',
       miss = sequence.findIndex((v, i) => v !== i),
       full = sequence.length === 4
-    $('stage').innerHTML =
-      `<div class="bar"><h3>候选画面</h3><small>点选填入下方，再点下方的格子撤下</small></div>
+    $('stage').innerHTML = `<div class="sort-message" role=status>
+  <b>${correct ? '✓ 顺序正确' : full ? '看看第 ' + (miss + 1) + ' 格' : '第 ' + (sequence.length + 1) + ' 格'}</b>
+  <span>${correct ? '连播一次，找出让动作连起来的那一格。' : full ? lesson.beats[miss][2] : sequence.length ? '刚选了「' + lesson.beats[sequence.at(-1)][1] + '」。下一步呢？' : '哪个动作最先发生？'}</span>
+  ${full ? '<button class="s" id="adjustOrder">' + (correct ? '连播' : '从这里重排') + '</button>' : ''}</div>
   <div class="grid4 pieces mt">${order.map((i) => `<button data-piece=${i} ${sequence.includes(i) ? 'disabled' : ''}>${can('card' + i, 480)}<span>${lesson.beats[i][1]}</span></button>`).join('')}</div>
   <div class="bar gap"><h3>你的剪辑顺序</h3><div class=row><button class=s id=backOne>撤回</button><button class=s id=clearAll>重排</button><button class=s id=sequence ${sequence.length ? '' : 'disabled'}>▶ 连播</button></div></div>
   <div class="grid4 pieces mt">${array(4)
@@ -679,6 +798,12 @@ function puzzle() {
           draw()
         }),
     )
+    if (full)
+      $('adjustOrder').onclick = () => {
+        if (correct) return $('sequence').click()
+        sequence.splice(miss)
+        draw()
+      }
     $('clearAll').onclick = () => {
       sequence.splice(0)
       draw()
@@ -762,6 +887,7 @@ function quiz(review = false) {
         R.quiz[i] = +b.dataset.opt
         quiz(true)
         sync()
+        revealReply('#quizChoices .info')
       }),
   )
   if ($('angle'))
@@ -792,13 +918,16 @@ function edit() {
     camera = () => R.cuts[R.goal],
     cutIndex = () => camera().findLastIndex(([t]) => t <= p.f)
   const cv = can('timelineMain')
-  $('stage').innerHTML = `<div class="bar" id=version></div><div class="split mt">
- <div>${cv}<div id=track class=strip></div>${controls()}
+  $('stage').innerHTML =
+    `<div class="edit-target"><div id=version></div><span class=meta id=target></span></div><div class="split mt">
+ <div class=edit-player>${cv}<div id=track class=strip></div>
  <div class="grid3 tight mt">${lesson.names.map((k, i) => `<button class=thumb data-channel=${i}>${can('chan' + i, 288)}<span>${i + 1}　${k}</span></button>`).join('')}</div>
- <div class="row mt"><button class=s id=earlier>切点 −1 帧</button><button class=s id=later>切点 ＋1 帧</button><button class=s id=deleteCut>删这一刀</button><button class=s id=undo>撤回</button><button class=s id=flat>恢复单镜</button></div>
- <p class=note>停在任意一帧，点下方小窗，替换这一帧到下个切点的画面。点时间条里的彩色镜段可回到这一刀。空格播放或暂停。</p><div class=info>${d === 7 ? '这里有三条同步素材。先选瓶身近景，停在第 84 帧，用前后单帧按钮挪四帧再切固定中景。帧号从 0 起。瓶子离开后，固定近景会留在空隔板上。' : d === 23 ? '三轨画面一样，只换脚步时序。先整轨听完，再试混剪，留意切点有没有截断或重复脚步。' : '三条素材是不同的拍法，表演和剪法可能不同。能留长镜就试着留。每次切换都检查手、视线和道具有没有跳位。'}${[24, 27].includes(d) ? '　特别留意空盘出现的时刻，面包分开后别让它又变完整。' : ''}</div></div>
- <aside class=panel><div class=bar><span class=meta id=target></span><button class=s id=showTips>查看建议</button></div><h3 id=goal class=mt></h3><div id=advice class=mt></div>
- <div class="row mt"><button class=primary id=keep>保存这版</button><button id=back>调回存档</button></div>
+ <div class="cue-action"><span id="editHint" role="status"></span><button class=primary id=keep>保存这版</button><button id=nextCut hidden></button></div>
+ ${controls()}
+ <details class="extras mt"><summary>精调切点与撤回</summary><div class="row mt"><button class=s id=earlier>切点 −1 帧</button><button class=s id=later>切点 ＋1 帧</button><button class=s id=deleteCut>删这一刀</button><button class=s id=undo>撤回</button><button class=s id=flat>恢复单镜</button></div></details>
+ <p class=note>停在任意一帧，点上方小窗，替换这一帧到下个切点的画面。点时间条里的彩色镜段可回到这一刀。空格播放或暂停。</p><div class=info>${d === 7 ? '这里有三条同步素材。先选瓶身近景，停在第 84 帧，用前后单帧按钮挪四帧再切固定中景。帧号从 0 起。瓶子离开后，固定近景会留在空隔板上。' : d === 23 ? '三轨画面一样，只换脚步时序。先整轨听完，再试混剪，留意切点有没有截断或重复脚步。' : '三条素材是不同的拍法，表演和剪法可能不同。能留长镜就试着留。每次切换都检查手、视线和道具有没有跳位。'}${[24, 27].includes(d) ? '　特别留意空盘出现的时刻，面包分开后别让它又变完整。' : ''}</div></div>
+ <aside class=panel><div class=bar><h3 id=goal></h3><button class=s id=showTips>查看建议</button></div><div id=advice class=mt></div>
+ <div class="row mt"><button id=back>调回存档</button></div>
  <div class="note mt" id=saved></div><div class="row mt"><button id=audition class=s>▶ 回放存档</button><button class=s id=exportCut>导出短片 ↓</button></div>
  <div class="note mt" role=status id=encoding></div>
  ${note('edit', '哪一刀让两版变得不一样？', '记下秒数和观众早知道或晚知道的事。')}
@@ -843,6 +972,24 @@ function edit() {
     all('[data-jump]').forEach((b) => (b.onclick = () => p.seek(+b.dataset.jump)))
     $('target').textContent = '目标 ' + 'AB'[k] + '　/　' + ed.length + ' 个镜头'
     $('goal').textContent = lesson.goals[k][0]
+    $('keep').textContent = same ? '已存 ' + 'AB'[k] : '保存 ' + 'AB'[k] + ' 版'
+    $('keep').hidden = !!same
+    $('nextCut').hidden = !same
+    $('nextCut').className = 'primary'
+    $('nextCut').textContent = R.saved[1 - k] ? '写下取舍 ↓' : '剪 ' + 'AB'[1 - k] + ' 版'
+    $('nextCut').onclick = () =>
+      R.saved[1 - k]
+        ? pointTo('[data-text=edit]')
+        : document.querySelector('[data-ed="' + (1 - k) + '"]').click()
+    $('editHint').textContent = same
+      ? R.saved[1 - k]
+        ? '两版都已保存，比较哪一刀改变了意思。'
+        : '这版已存。换一个意图再剪一次。'
+      : R.saved[k]
+        ? '刚才的修改还没有保存。'
+        : ed.length === 1
+          ? '选好开场，再决定要不要切。'
+          : '先回放，确认切点再保存。'
     $('showTips').textContent = tips ? '收起建议' : '查看建议'
     $('advice').innerHTML = tips
       ? critique(lesson, k, ed)
@@ -914,9 +1061,13 @@ function edit() {
       return
     }
     R.saved[R.goal] = clone(camera())
-    tips = true
+    tips = false
     draw()
-    notify('已保存 ' + 'AB'[R.goal] + ' 版，切到另一版可以继续剪。')
+    notify(
+      R.saved.every(Boolean)
+        ? '两版都已保存。写下你做了哪项取舍。'
+        : '已保存 ' + 'AB'[R.goal] + ' 版，切到另一版可以继续剪。',
+    )
   }
   $('back').onclick = () => change(clone(R.saved[R.goal]), 0)
   $('audition').onclick = () => {
@@ -1019,21 +1170,21 @@ function production() {
   })
   $('stage').innerHTML = `${trainingCard()}<div class="split mt"><div>
  <div class="bar"><h3>我的动态分镜</h3><div class=row><button class=s id=moreShot>加一格</button><button class=s id=boardPlay>▶ 预演</button><button class=s id=boardSave>分镜图 ↓</button></div></div>
- <div class="row mt" id=shots></div>
+ <p class=note>先排三格。每格可以画、放照片，或只用一句话写动作。</p><div class="row mt" id=shots></div>
+ <label class=field><span id=shotQuestion>这一镜拍什么？</span><textarea id=caption rows=2 placeholder="写下谁做了什么，哪一刻切走。"></textarea></label>
+ <div class="bar mt"><small id="boardCount"></small><button class="s" id="nextShot"></button></div>
  <div class=mt>${can('sketch', 768, 'ink')}</div>
  <div class=control><button class="s sel" id=pen>画笔</button><button class=s id=erase>橡皮</button><button class=s id=revert>撤回</button><button class=s id=clear>清空</button><button class=s id=upload>放入照片</button><input type=file id=pic accept="image/*" hidden><button id=useStill class=s>选课内画面</button></div>
  <div class=control><span id=shotLen></span><input type=range min=.5 max=30 step=.5 id=hold aria-label="镜头长度"><span id=duration></span></div>
  <div class=row><button class=s id=moveBack>← 前移一格</button><button class=s id=moveNext>后移一格 →</button><button class=s id=removeShot>删掉本格</button></div>
- <label class=field>这一镜拍什么？<textarea id=caption rows=2 placeholder="画面、动作、切点和声音。也可以只写镜头卡。"></textarea></label>
- <small>可以直接画，也可以从手机拍的照片开始。文字镜头卡会在预演中显示。</small>
- </div><aside class=panel><div class=meta>开拍前</div><h3 class=mt>${lesson.term}</h3><p class=txt>${dayspec.pro}</p>
+ </div><aside class=panel id=fieldwork><div class=meta>实拍清单 · 带到现场</div><h3 class=mt>${lesson.term}</h3><p class=txt>${dayspec.pro}</p>
  <div class=info>${lesson.try}</div>
  <h3 class=mt>今天在片场做这三件事</h3>${dayspec.steps.map((s, j) => tick('step' + j, s)).join('')}
  ${revBrief()}
  <hr class=rule><span class=meta>今日交付</span><h3 class=mt>${plan[6]}</h3>${note('take', '我完成了什么', '版本名、时长、文件位置和还差的一镜。', 3)}
  ${tick('shot', '我已经实际做过这项练习')}<p class="note mt">分镜至少留三格。下方记录表能跟着手记一起导出。作品存放在你选的文件夹里。</p>
  </aside></div>
- <div class="panel gap"><div class=bar><h3>${lesson.scene}　·　片场记录表</h3><button class=s id=addRow>＋ 增加一行</button></div><p class=note>浅字是试拍设想或模拟反馈。请换成自己的选择和真实观察。</p><div id=rows></div></div>`
+ <details class="panel gap supplemental"><summary>片场记录表 · 选填</summary><div class=bar><h3>${lesson.scene}</h3><button class=s id=addRow>＋ 增加一行</button></div><p class=note>浅字是试拍设想或模拟反馈。请换成自己的选择和真实观察。</p><div id=rows></div></details>`
   function rows() {
     $('rows').innerHTML = z.sheets
       .map(
@@ -1082,6 +1233,21 @@ function production() {
           show()
         }),
     )
+    const empty = z.board.findIndex((a) => !a.pic && !a.caption.trim())
+    const n = z.board.filter((a) => a.pic || a.caption.trim()).length
+    $('shotQuestion').textContent =
+      '第 ' +
+      (wi + 1) +
+      ' 格 · ' +
+      (['从什么动作开始？', '接着发生了什么？', '观众最后看到什么？'][wi] || '这一镜拍什么？')
+    $('boardCount').textContent = '已留 ' + n + ' 格，至少三格'
+    $('nextShot').textContent =
+      n >= 3 ? '去实拍清单 ↓' : empty === wi ? '写下动作或画在下面' : '去第 ' + (empty + 1) + ' 格'
+    $('nextShot').onclick = () => {
+      if (n >= 3) return pointTo('#fieldwork')
+      if (empty !== wi) document.querySelector('[data-shot="' + empty + '"]').click()
+      pointTo('#caption')
+    }
     $('moveBack').disabled = !wi
     $('moveNext').disabled = wi + 1 === z.board.length
     $('removeShot').disabled = z.board.length <= 3
@@ -1249,7 +1415,7 @@ function production() {
   show()
   bindTraining()
   if (d >= 24) {
-    $('stage').insertAdjacentHTML('beforeend', capstoneHtml(d))
+    $('stage').querySelector('.supplemental').insertAdjacentHTML('beforebegin', capstoneHtml(d))
     capstoneBind(d)
   }
 }
@@ -1354,21 +1520,57 @@ function review() {
   const z = R,
     i = d
   $('stage').innerHTML =
-    `<div class=pair><div class=panel><div class=meta>01　先猜观众会怎么看</div>${note('expect', '看的时候，你希望他问什么？', lesson.ask)}
- <div class="row mt"><button class=primary id=pickVideo>放自己的视频</button><input type=file accept="video/*" id=footage hidden><button id=boards>放分镜</button><button id=recut>放剪辑</button></div>
+    `<div class=pair><div class=panel><div class=meta>01　先做预测，不给观众看</div>${note('expect', '看的时候，你希望他问什么？', lesson.ask)}
+ <div class="row mt"><button class=primary id=pickVideo>放自己的视频</button><input type=file accept="video/*" id=footage hidden><button id=boards>放分镜</button><button id=recut>${z.saved.some(Boolean) ? '盲放已存剪辑' : '去剪辑台'}</button></div>
  <div id=local class=mt></div><div id=points></div><div class=note>照片和手记可备份。试映视频只在当前页面播放，关闭后需重新选择。</div>
- <hr class=rule><div class=meta>02　别先给答案</div><div class="row mt"><button class=s id=self>我先自查</button><button class=s id=guest>初看者反馈</button></div>
+ <hr class=rule><div class=meta>02　先听对方复述，再问哪一秒看懂了</div><div class="row mt"><button class=s id=self>我先自查</button><button class=s id=guest>初看者反馈</button></div>
  <div id=ownObservation>${note('heard', '我自己复看时发现', '标秒数，写下第一次跟不上动作的地方。')}</div><div id=outsideObservation>${note('viewer', '初看者的原话', '不要提前解释。先问发生了什么，再问在哪一刻有了这个判断。')}</div><small>两种记录分开保留。自查做不到第一次观看的陌生感。</small></div>
- <div class=panel><div class=meta>03　只修最早的一处</div><h3 class=mt>${plan[5]}</h3><div class=info>看结果　${standards[d - 1][2]}</div><div class="row mt">${B('part', '看不清动作', 2, 's') + B('part', '顺序有疑问', 3, 's') + B('part', '试改切点', 5, 's') + B('part', '补一镜', 6, 's')}</div>
+ <div class=panel><div class=meta>03　只修最早的一处</div><details class="extras mt"><summary>记完反馈，再看复拍建议</summary><h3 class=mt>${plan[5]}</h3><div class=info>看结果　${standards[d - 1][2]}</div></details><div class="row mt">${B('part', '看不清动作', 2, 's') + B('part', '顺序有疑问', 3, 's') + B('part', '试改切点', 5, 's') + B('part', '补一镜', 6, 's')}</div>
  ${note('fix', '下一版只改一件事', '第几秒，把哪个镜头换成什么？') + note('change', '再放一次，发生了什么变化？', '新反馈和仍然想保留的疑问。')}
- ${tick('review', '已经复看过修改结果')}<div class="row mt">${B('journal', '导出今日手记 ↓', d, 'primary') + B('works', '看我的作品')}</div>
- <hr class=rule><p class=note>下个练习</p><h3>${i === 30 ? '把毕业片和第一天的杯子戏放在一起看。' : month[i][0]}</h3><p class=txt>${i === 30 ? '选三处现在会拍得不同的地方，给自己留一封信。' : month[i][1]}</p></div></div>`
+ ${tick('review', '已经复看过修改结果')}<div class="row mt">${B('journal', '导出今日手记 ↓', d, 's') + B('works', '看我的作品')}</div>
+ <hr class=rule><details><summary>${i === 30 ? '结课后怎样继续练？' : '预览明天的练习'}</summary><h3>${i === 30 ? '把毕业片和第一天的杯子戏放在一起看。' : month[i][0]}</h3><p class=txt>${i === 30 ? '选三处现在会拍得不同的地方，给自己留一封信。' : month[i][1]}</p></details></div></div>`
   if (tests[i]) {
     $('stage').insertAdjacentHTML('beforeend', examHtml(i))
     examBind(i)
   }
   $('boards').onclick = () => screenBoard(d)
-  $('recut').onclick = () => go(i, 5)
+  $('recut').onclick = () => {
+    if (!z.saved.some(Boolean)) return go(i, 5)
+    // Keep the predicted answer, lesson title and editing goals off the viewer's screen.
+    pauseAll()
+    popup(
+      '看片',
+      can('reviewCut') +
+        controls(true) +
+        '<div class="row mt">' +
+        z.saved
+          .map((clip, k) =>
+            clip ? '<button class=s data-screen-cut="' + k + '">放 ' + 'AB'[k] + ' 版</button>' : '',
+          )
+          .join('') +
+        '</div>',
+    )
+    let chosen = z.saved.findIndex(Boolean)
+    const track = () => z.saved[chosen]
+    const session = player((f) => paintEdit($('reviewCut'), i, f / 24, atFrame(track(), f)), track)
+    const choose = (k) => {
+      chosen = k
+      all('[data-screen-cut]').forEach((b) => b.classList.toggle('sel', +b.dataset.screenCut === chosen))
+      session.seek(0)
+      session.play()
+    }
+    all('[data-screen-cut]').forEach((b) => (b.onclick = () => choose(+b.dataset.screenCut)))
+    $('pop').addEventListener(
+      'close',
+      () => {
+        session.stop()
+        if (stopper === session.stop) stopper = null
+        if ($('reviewCut')) $('pop').replaceChildren()
+      },
+      { once: true },
+    )
+    choose(chosen)
+  }
   function type() {
     $('ownObservation').hidden = !!z.guest
     $('outsideObservation').hidden = !z.guest
@@ -1411,10 +1613,26 @@ function review() {
   function local() {
     let obj = memoryURL[i]
     $('local').innerHTML = obj
-      ? `<video id=foot controls playsinline src="${obj.url}"></video><div class="row mt"><button class=s id=flag>标这一帧</button><button class=s id=silent>静音 / 恢复</button><button class=s id=listen>遮画面 / 恢复</button></div>`
+      ? `<video id=foot controls playsinline src="${obj.url}"></video><div class="row mt"><button class=s id=cleanScreen>只放影片</button><button class=s id=flag>标这一帧</button><button class=s id=silent>静音 / 恢复</button><button class=s id=listen>遮画面 / 恢复</button></div>`
       : '<p class=note>把刚导出的两版分别试放，或选手机拍好的视频。可在没看懂的地方打点。</p>'
     if (obj) {
       let v = $('foot')
+      $('cleanScreen').onclick = () => {
+        pauseAll()
+        popup('试映', '<video id="screening" controls playsinline></video>')
+        const copy = $('screening')
+        copy.src = obj.url
+        copy.play().catch(() => {})
+        $('pop').addEventListener(
+          'close',
+          () => {
+            copy.pause()
+            copy.removeAttribute('src')
+            copy.load()
+          },
+          { once: true },
+        )
+      }
       $('flag').onclick = () => {
         v.pause()
         z.marks.push({ file: obj.file, t: v.currentTime })
@@ -2526,7 +2744,7 @@ const samples = {
 function workshop(i) {
   let a = samples[i]
   if (!a) return ''
-  return `<details class="mt panel" ${[10, 17, 24].includes(i) ? 'open' : ''}><summary>围读与排练　·　练习小剧本</summary>
+  return `<details class="mt panel"><summary>围读与排练　·　练习小剧本</summary>
  <p class="info mt">${a[0]}</p>
  <p class=txt>第一遍，先听演员读完。把能看见或听见的事实圈出来。第二遍问两人各想从对方那里得到什么，在哪一步改了办法。独练可分两次录自己。</p>
  <details><summary>说完自己的判断，再看一种解读</summary><p class=txt>${a[1]}</p></details>
@@ -2552,6 +2770,12 @@ function trainingCard() {
  ${note('brief', '给搭档或动画师的一句话', '在什么动作开始时，给谁看什么，等到哪一下再切？')}
  <div class="info mt">没合适的旧片就试试　${again}</div>${note('transfer', '换场景还管用吗？', '写片名和秒数，写下在新场景失效或仍成立的一个判断。')}</details></section>`
 }
+function revealReply(selector) {
+  const reply = document.querySelector(selector)
+  if (!reply) return
+  const bounds = reply.getBoundingClientRect()
+  if (bounds.top < 0 || bounds.bottom > innerHeight - 95) reply.scrollIntoView({ block: 'center' })
+}
 function bindTraining() {
   const [aim, cue, check, trap] = standards[d - 1]
   function response() {
@@ -2567,6 +2791,7 @@ function bindTraining() {
         R.checks.brief = +t.dataset.brief
         response()
         sync()
+        revealReply('#briefReply')
       }),
   )
   response()

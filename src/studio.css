@@ -1536,3 +1536,375 @@ main.classroom {
 .classroom:has(.watch-brief:not([hidden])) .guided-plan summary {
   color: #c8c7c3;
 }
+
+/* Classroom actions follow the order of the exercise. */
+.lesson-focus {
+  margin: 0 0 16px;
+}
+.lesson-focus .exercise-title {
+  padding-top: 0;
+}
+.lesson-focus .exercise-title p {
+  margin: 6px 0 12px;
+  color: #c3c3c8;
+}
+.task-steps,
+.edit-target,
+.cue-action,
+.call-sheet,
+.sort-message {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.task-steps {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.task-steps button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  background: #1c1d20;
+  font-size: 13px;
+  color: #bfc0c5;
+  font-weight: 530;
+}
+.task-steps b {
+  display: grid;
+  place-items: center;
+  background: #36373b;
+  border-radius: 100%;
+  min-width: 19px;
+  height: 19px;
+  font-size: 12px;
+}
+.task-steps [aria-current='true'] {
+  border-color: #ba853c;
+  color: #ffd595;
+  background: #30261a;
+}
+.task-steps [aria-current='true'] b {
+  color: #2a1a0c;
+  background: #ffc164;
+}
+.task-steps .done b {
+  background: #4a3920;
+  color: var(--gold);
+}
+.edit-target,
+.call-sheet,
+.cue-action {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.edit-target #version {
+  display: flex;
+  gap: 8px;
+  flex: 1;
+}
+.edit-target button {
+  font-weight: 550;
+  font-size: 14px;
+  min-width: 0;
+}
+.call-sheet {
+  border-top: 1px solid var(--hair);
+  padding: 12px 0 0;
+  margin-top: 14px;
+  color: #e2e1df;
+  font-size: 14px;
+}
+.call-sheet button.plain {
+  color: var(--gold);
+  font-size: 13px;
+}
+button.document-link {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 9px 18px;
+  align-items: center;
+  text-align: left;
+  padding: 12px 16px;
+  margin-top: 13px;
+  width: 100%;
+  background: #28241f;
+  border-color: #584329;
+}
+.document-link b,
+.document-link svg {
+  color: var(--gold);
+}
+.document-link span {
+  color: #d5c6b4;
+  font-size: 13px;
+  font-weight: 400;
+}
+#stage .cue-action,
+#stage .sort-message {
+  padding: 10px 13px;
+  background: #222226;
+  border-radius: 10px;
+  margin: 10px 0;
+  font-size: 14px;
+  color: #dedee1;
+}
+#stage .sort-message {
+  gap: 10px;
+}
+.sort-message b {
+  white-space: nowrap;
+  flex-shrink: 0;
+  color: var(--gold);
+}
+.sort-message button {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.cue-action {
+  flex-wrap: nowrap;
+  gap: 10px;
+}
+.cue-action button {
+  font-size: 14px;
+  flex-shrink: 0;
+}
+#stage .extras,
+.decode {
+  padding: 10px 0;
+}
+#stage .extras summary,
+.decode summary,
+.supplemental summary {
+  font-weight: 520;
+  color: #e4c598;
+}
+#stage .extras .control {
+  margin-bottom: 10px;
+}
+#stage .aux-explanation {
+  font-size: 14px;
+}
+#stage #shots {
+  margin: 10px 0;
+}
+#stage #shots button {
+  min-width: 46px;
+}
+#stage #shots + label {
+  margin-top: 8px;
+}
+#stage #caption {
+  min-height: 60px;
+}
+#stage #nextShot {
+  color: var(--gold);
+}
+#stage #cap-stage,
+#stage #fieldwork,
+#stage #exam {
+  scroll-margin-top: 12px;
+}
+#stage #cap-stage {
+  border-color: #735937;
+}
+#stage .pitch-note {
+  color: var(--faint);
+  font-size: 13px;
+}
+button.plain.missing {
+  color: #bebec5;
+  font-size: 14px;
+  text-align: left;
+  font-weight: 450;
+}
+.advance .skip {
+  color: #d5d5d7;
+  background: transparent;
+  border-color: #44454a;
+}
+#stage .pieces button:disabled {
+  opacity: 0.4;
+}
+#stage #version .sel {
+  color: var(--gold);
+  background: #352b1e;
+}
+#stage #capture,
+#stage #keep,
+#stage #nextCut {
+  padding: 9px 16px;
+}
+#stage .control {
+  margin-top: 10px;
+}
+#stage #advice {
+  margin: 0;
+}
+@media (max-width: 690px) {
+  .lesson-focus {
+    margin-bottom: 12px;
+  }
+  .lesson-focus .exercise-title h2 {
+    font-size: 21px;
+    line-height: 1.43;
+    letter-spacing: 0;
+    text-wrap: pretty;
+  }
+  .lesson-focus .exercise-title p {
+    font-size: 14px;
+    margin: 5px 0 10px;
+  }
+  .task-steps {
+    gap: 5px;
+  }
+  .task-steps button {
+    flex: 1;
+    font-size: 12px;
+    white-space: nowrap;
+    padding: 8px 4px;
+    gap: 5px;
+    justify-content: center;
+  }
+  .task-steps b {
+    min-width: 16px;
+    width: 16px;
+    height: 16px;
+    font-size: 11px;
+  }
+  #stage .cue-action {
+    padding: 7px 9px;
+    margin: 9px 0;
+    gap: 7px;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  #stage #capture,
+  #stage #keep,
+  #stage #nextCut {
+    padding: 9px 13px;
+    font-size: 13px;
+  }
+  #stage .sort-message {
+    font-size: 13px;
+    gap: 5px 10px;
+    flex-wrap: wrap;
+    line-height: 1.55;
+  }
+  #stage .sort-message span {
+    flex: 1;
+  }
+  #stage .sort-message button {
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+  #stage #version {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  #stage #version button {
+    font-size: 13px;
+    padding: 7px 6px;
+  }
+  .edit-target {
+    display: block;
+  }
+  .edit-target .meta {
+    display: none;
+  }
+  .edit-target + .split {
+    margin-top: 10px;
+  }
+  .cue-action button {
+    min-height: 39px;
+  }
+  #stage .grid3 .thumb span {
+    font-size: 12px;
+  }
+  .call-sheet {
+    margin-top: 10px;
+    padding-top: 9px;
+    gap: 5px 12px;
+    font-size: 13px;
+  }
+  button.document-link {
+    grid-template-columns: 1fr auto;
+    gap: 3px 10px;
+    padding: 10px 12px;
+  }
+  .document-link svg {
+    grid-area: 1/2/3/3;
+  }
+  .document-link b {
+    font-size: 14px;
+  }
+  .document-link span {
+    line-height: 1.5;
+  }
+  .guided-plan {
+    margin-top: 14px;
+  }
+  .advance {
+    margin-top: 14px;
+    padding: 15px 0;
+  }
+  .advance button.plain.missing {
+    font-size: 13px;
+  }
+  .practice summary {
+    font-size: 13px;
+  }
+  #stage .extras summary {
+    font-size: 13px;
+  }
+  .lesson-nav button {
+    font-weight: 500;
+  }
+  #stage .control button {
+    padding: 7px 9px;
+  }
+  .classroom textarea {
+    font-size: 16px;
+  }
+}
+@media (max-width: 365px) {
+  .task-steps button {
+    font-size: 11px;
+    gap: 3px;
+    padding-inline: 1px;
+  }
+  .task-steps b {
+    min-width: 15px;
+    width: 15px;
+    height: 15px;
+  }
+}
+#stage #mark {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+}
+#stage :is(.mark-player, .edit-player, .lab-player) #play {
+  background: #312e29;
+  color: #ffd492;
+  border-color: #635039;
+}
+#stage #liveName {
+  display: block;
+  margin-top: 8px;
+}
+.exercise-title button.link-lab {
+  color: var(--gold);
+  font-size: inherit;
+  padding: 0 4px;
+  min-height: 0;
+}
+#stage #axisLab {
+  scroll-margin-top: 16px;
+}
+#stage .thumb[aria-pressed='true'] {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
