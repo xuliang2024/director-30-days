@@ -189,7 +189,7 @@ function ExerciseHost() {
 function FirstDay({ hours, part }) {
   const frame = useRef(null),
     observer = useRef(null)
-  const src = useRef(`day1.html?embedded=1&h=${hours}&p=${part}&task=2`)
+  const src = useRef(`day1.html?embedded=1&h=${hours}&p=${part}&task=3`)
   useLayoutEffect(() => () => observer.current?.disconnect(), [])
   function resize() {
     const el = frame.current,

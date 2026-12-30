@@ -1704,7 +1704,7 @@ button.document-link {
 #stage #cap-stage,
 #stage #fieldwork,
 #stage #exam {
-  scroll-margin-top: 12px;
+  scroll-margin-top: 66px;
 }
 #stage #cap-stage {
   border-color: #735937;
@@ -1902,9 +1902,18 @@ button.plain.missing {
   min-height: 0;
 }
 #stage #axisLab {
-  scroll-margin-top: 16px;
+  scroll-margin-top: 66px;
 }
 #stage .thumb[aria-pressed='true'] {
   outline: 2px solid var(--gold);
   outline-offset: 1px;
+}
+/* Keep predictions and lesson text out of a viewer's sight during a screening. */
+#pop:has(#reviewCut, #screening, #project)::backdrop {
+  background: #050608;
+}
+#pop #screening,
+#pop #project img {
+  max-height: 65dvh;
+  object-fit: contain;
 }
