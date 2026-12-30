@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>临出门的十三秒</title>
-    <link rel="stylesheet" href="watch-card.css" />
-    <script src="watch-card.js"></script>
+    <link rel="stylesheet" href="watch-card.css?v=0621745c75" />
+    <script src="watch-card.js?v=3dd6a7ae78"></script>
     <style>
       * {
         box-sizing: border-box;
@@ -356,15 +356,132 @@
           padding: 7px;
         }
       }
-      @media (max-width: 730px) {
-        .observing aside {
-          display: none;
-        }
+      /* Use the outer window for the stage. These frames grow to fit their contents. */
+      main:has(.observing, .answering) {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-height: calc(var(--view-height, 100svh) - 52px);
+        padding-bottom: clamp(52px, calc(var(--view-height, 100svh) * .1), 122px);
+      }
+      .grid.observing, .grid.answering {
+        width: 100%;
+      }
+      .observing #signal:empty {
+        visibility: hidden;
+      }
+      .observing #signal + button {
+        margin-left: auto;
+      }
+      .grid.answering {
+        display: flex;
+        flex-direction: column;
+        margin: auto;
+        align-items: center;
+        max-width: 500px;
+        gap: 18px;
+        padding-top: 16px;
+      }
+      .answering > section {
+        width: min(75%, clamp(180px, calc(var(--view-height, 100svh) * .38), 350px));
+      }
+      .answering #actions, .answering .caption {
+        display: none;
+      }
+      .answering .panel {
+        width: 100%;
+        background: none;
+        padding: 0;
+        border: none;
+        text-align: center;
+        gap: 14px;
+      }
+      .answering .top {
+        justify-content: center;
+        color: var(--d);
+      }
+      .answering #count:before {
+        content: '·';
+        margin-right: 8px;
+      }
+      .answering h2, .answering #tip {
+        text-wrap: balance;
+      }
+      .answering .option {
+        background: #1c1d20;
+        border-color: #303135;
+        padding: 10px 16px;
+        font-size: 15px;
+      }
+      .answering .option[aria-pressed=true], .answering .option:hover {
+        background: #272829;
+        border-color: #838386;
+        color: white;
+      }
+      .answering .option[aria-pressed=true]::after {
+        content: '✓';
+        float: right;
+      }
+      .answering #next, .answering #none {
+        justify-self: center;
+        padding: 11px 24px;
+        font-size: 16px;
+        min-height: 46px;
+      }
+      .answering #again {
+        justify-self: center;
+      }
+      #again:hover:not(:disabled) {
+        color: #e3e3e4;
+        border-color: transparent;
+        background: #ffffff08;
+      }
+      .answering h2 {
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+      }
+      .answering #tip {
+        font-size: 15px;
+        line-height: 1.65;
+      }
+      /* Show the question and film together. Reveal the response panel at the end. */
+      .observing aside, .observing .caption {
+        display: none;
+      }
+      .grid.observing {
+        display: block;
+        margin-inline: auto;
+        max-width: min(960px, max(420px, (var(--view-height, 740px) - 292px) * 16 / 9));
+      }
+      .observing #controls {
+        justify-content: space-between;
+      }
+      .short-view .grid.observing {
+        max-width: max(260px, (var(--view-height) - 194px) * 16 / 9);
+      }
+      .short-view .observing #controls {
+        margin: 5px 0;
+      }
+      .short-view .observing #controls .mark {
+        font-size: 14px;
+        min-height: 39px;
+      }
+      .short-view .watch-cue {
+        font-size: 14px;
+        padding-bottom: 5px;
+      }
+      .observing #controls .mark {
+        max-width: 220px;
+      }
+      .observing #play, .observing #sound {
+        background: none;
+        border-color: transparent;
+        color: #c0c1c5;
       }
     </style>
   </head>
   <body>
-    <main>
+    <main data-watch-stage>
       <watch-card id="task" hidden></watch-card>
       <div class="grid" id="trainer" hidden>
         <section>
@@ -382,14 +499,13 @@
             <div class="bar" id="controls">
               <button id="play" disabled>暂停</button>
               <button class="primary mark" id="mark" disabled>想提醒她了</button>
-              <button class="primary mark" id="none" hidden>没想过提醒她</button>
               <button id="sound">静音</button>
             </div>
             <div class="bar">
               <div id="progress"><span id="fill"></span><i id="dot" hidden></i></div>
               <span id="timer">0.0 / 13.2 秒</span>
             </div>
-            <div class="bar wrap">
+            <div class="bar wrap" id="playback-note">
               <span id="signal" aria-live="polite"></span
               ><button class="simple" id="again" hidden>重看这遍</button>
             </div>
@@ -419,6 +535,7 @@
           <h2 id="question"></h2>
           <div id="choices"></div>
           <p id="tip"></p>
+          <button class="primary" id="none" hidden>没想过提醒她</button>
           <button class="primary" id="next" hidden>继续</button>
           <div id="end" hidden>
             <textarea
@@ -580,20 +697,18 @@
           chosen = has(s + 'choice')
         $('actions').hidden = compare
         $('watch').hidden = !compare
+        $('none').hidden = true
         $('end').hidden = !compare
         $('choices').replaceChildren()
         $('next').hidden = true
         $('trainer').hidden = phase === 'ready'
         $('trainer').classList.toggle('observing', phase === 'run' || phase === 'pause')
-        $('task').hidden = compare
-        if (!compare && phase !== 'ready') {
-          $('task').remind(
-            done
-              ? '回想刚才的画面，你在哪一刻想叫住她？'
-              : marked
-                ? '接着看，是什么影响了你的判断？'
-                : '你会在什么时候叫住她？',
-          )
+        $('trainer').classList.toggle('answering', done && !compare)
+        const replayHome = done && !compare ? document.querySelector('aside.panel') : $('playback-note')
+        if ($('again').parentElement !== replayHome) replayHome.append($('again'))
+        $('task').hidden = compare || done
+        if (!compare && !done && phase !== 'ready') {
+          $('task').remind(marked ? '接着看，是什么影响了你的判断？' : '你会在什么时候叫住她？')
         }
         $('screen').classList.toggle('split', compare)
         if (compare) {
@@ -609,13 +724,12 @@
             repeat = !!data.starts[s],
             pass = second ? '第二遍' : '第一遍'
           $('task').prepare({
-            label: pass + ' · 13 秒',
-            question: second
-              ? '还是她出门。\n这次，你会在什么时候叫住她？'
-              : '她正要出门。\n你会在什么时候叫住她？',
+            label: second ? '还是她出门。' : '她正要出门。',
+            duration: '13 秒',
+            question: second ? '这次，你何时想叫住她？' : '你会在什么时候叫住她？',
             hint: marked
               ? '上次的记录会保留。再看一遍，留意是什么影响了你的判断。'
-              : '想叫住她的那一刻，点「想提醒她了」。\n一直没想提醒她，也可以等到片尾再选。',
+              : '想叫住她时，点「想提醒她了」。\n也可以等到片尾再选。',
             action: repeat ? '重看这一遍' : '看' + pass,
             onPlay: fromStart,
             alternative: data.ended[s] ? '接着上次的记录作答' : null,
@@ -642,13 +756,7 @@
         if (marked && val !== 'none') $('dot').style.left = 'calc(' + (val / dur) * 100 + '% - 2px)'
         $('play').disabled = phase === 'ready' || done
         $('play').textContent = phase === 'run' ? '暂停' : '继续'
-        $('signal').textContent = done
-          ? marked
-            ? '这一遍的记录已保留。'
-            : '没想过叫住她，就选上面的按钮。'
-          : marked
-            ? '已记下，接着看完。'
-            : '想叫住她就点一下，也可以一直不点。'
+        $('signal').textContent = marked ? '已记下，接着看完。' : ''
         if (done && marked) {
           $('question').textContent = bank[s].q
           bank[s].a.forEach((a, i) => {
@@ -660,6 +768,7 @@
             b.onclick = () => {
               data.answers[s + 'choice'] = i
               show()
+              requestAnimationFrame(() => $('next').scrollIntoView({ block: 'nearest' }))
             }
             $('choices').append(b)
           })
@@ -670,7 +779,7 @@
           $('next').textContent = s === 'B' ? '准备看第二遍 →' : '对照两遍 →'
         } else if (done) {
           $('question').textContent = '这一遍有想叫住她吗？'
-          $('tip').textContent = '没有就照实记。想过却没按到，可以重看，记录会标明重看。'
+          $('tip').textContent = '想提醒却没来得及点，可以重看。记录会标明重看。'
         } else if (marked) {
           $('question').textContent = '先把这遍看完。'
           $('tip').textContent = '上一次的记录已经保存。留意你的判断有没有变化。'

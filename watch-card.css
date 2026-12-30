@@ -1,95 +1,59 @@
 watch-card {
   display: block;
   width: 100%;
-  scroll-margin-top: 12px;
+  scroll-margin-top: 10px;
+  --lesson-viewport: var(--view-height, 100svh);
 }
 watch-card[hidden],
 watch-card [hidden] {
   display: none !important;
 }
 .watch-brief {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
   display: flex;
   align-items: center;
   flex-direction: column;
   justify-content: center;
-  background: radial-gradient(ellipse 60% 125% at 50% -45%, #704c2257, transparent 93%), #1b1c20;
-  border: 1px solid #494035;
-  border-radius: 18px;
   text-align: center;
-  min-height: clamp(320px, 29vw, 385px);
-  padding: 42px 32px;
-  color: #faf6ee;
+  min-height: calc(var(--lesson-viewport) - 56px);
+  padding: 30px 8px clamp(92px, calc(var(--lesson-viewport) * 0.19), 210px);
+  background: radial-gradient(ellipse 49% 48% at center 42%, #b6996c0c, transparent);
 }
-.watch-brief:before,
-.watch-brief:after {
-  content: '';
-  position: absolute;
-  inset: 20px auto auto 20px;
-  width: 16px;
-  height: 16px;
-  border: solid #c59c5e7a;
-  border-width: 2px 0 0 2px;
-  border-top-left-radius: 4px;
-}
-.watch-brief:after {
-  inset: auto 20px 20px auto;
-  transform: rotate(180deg);
-}
-.watch-kicker,
-.watch-buttons,
-.watch-start,
-.watch-cue {
-  display: flex;
-  align-items: center;
-}
-.watch-kicker {
-  gap: 8px;
-  color: #ffc164;
-  font-weight: 600;
-  font-size: 14px;
-  letter-spacing: 0.04em;
-}
-.watch-kicker i {
-  width: 1px;
-  height: 13px;
-  background: #c09b6b80;
-  margin: 0 4px;
-}
-.watch-kicker .watch-label {
-  color: #dbc19b;
-  font-weight: 500;
-  letter-spacing: normal;
+.watch-brief .watch-label {
+  font-size: clamp(16px, 1.7vw, 20px);
+  line-height: 1.5;
+  letter-spacing: 0.055em;
+  font-weight: 440;
+  color: #b3b2b0;
+  margin: 0;
 }
 .watch-brief h2.watch-question {
   width: 100%;
-  max-width: 26em;
-  font-weight: 680;
-  margin: 20px auto 14px;
+  max-width: 22em;
+  font-weight: 650;
+  margin: 12px auto 18px;
   white-space: pre-line;
   text-wrap: balance;
-  font-size: clamp(25px, 2.6vw, 36px);
-  line-height: 1.44;
-  letter-spacing: 0.01em;
-  color: #f9f6f0;
+  font-size: clamp(28px, 3.6vw, 42px);
+  line-height: 1.4;
+  letter-spacing: 0.015em;
+  color: #faf8f4;
 }
 .watch-brief .watch-hint {
   font-size: 16px;
-  line-height: 1.75;
+  line-height: 1.8;
   width: 100%;
   max-width: 34em;
   white-space: pre-line;
-  text-wrap: wrap;
+  text-wrap: balance;
   margin: 0;
-  color: #c2c2c8;
+  color: #a6a6aa;
 }
 .watch-buttons {
-  gap: 13px;
-  justify-content: center;
-  flex-wrap: wrap;
-  margin-top: 27px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  align-items: center;
+  margin-top: 36px;
 }
 watch-card .watch-buttons button {
   font-family: inherit;
@@ -97,15 +61,24 @@ watch-card .watch-buttons button {
   gap: 9px;
   align-items: center;
   justify-content: center;
-  min-height: 48px;
-  border-radius: 10px;
+  min-height: 50px;
+  border-radius: 11px;
   cursor: pointer;
   font-size: 16px;
   font-weight: 620;
   border: 1px solid transparent;
-  padding: 11px 24px;
+  padding: 10px 23px;
   background: #ffc164;
   color: #271b0b;
+}
+watch-card .watch-start small {
+  padding-inline-start: 12px;
+  border-inline-start: 1px solid #3d280f48;
+  margin-left: 4px;
+  font-weight: 510;
+  font-size: 14px;
+  color: #573910;
+  line-height: 1.1;
 }
 watch-card .watch-buttons .watch-start:hover:not(:disabled) {
   background: #ffd38a;
@@ -113,88 +86,65 @@ watch-card .watch-buttons .watch-start:hover:not(:disabled) {
   border-color: transparent;
 }
 watch-card .watch-buttons .watch-secondary {
+  min-height: 40px;
+  padding: 6px 10px;
   font-size: 14px;
-  color: #dedfe3;
+  font-weight: 450;
+  color: #a2a3aa;
   background: transparent;
-  border-color: #ffffff33;
+}
+watch-card .watch-buttons .watch-secondary:hover {
+  color: #eee;
+  border-color: transparent;
+  background: #ffffff08;
 }
 .watch-cue {
-  padding: 11px 15px;
-  margin: 0 0 12px;
-  gap: 12px;
+  padding: 3px 4px 14px;
+  text-align: center;
+  text-wrap: balance;
   font-size: 17px;
-  line-height: 1.48;
-  background: #28241e;
-  border-radius: 10px;
-  color: #ffebcd;
-  font-weight: 560;
+  line-height: 1.5;
+  color: #d1d0ce;
+  font-weight: 480;
   outline: none;
-}
-.watch-cue b {
-  white-space: nowrap;
-  font-weight: 650;
-  font-size: 13px;
-  flex-shrink: 0;
-  color: #ffc164;
-  line-height: 1.3;
-  border-right: 1px solid #ffc16455;
-  padding-right: 12px;
 }
 @media (max-width: 690px) {
   .watch-brief {
-    min-height: 0;
-    border-radius: 15px;
-    padding: 29px 14px 26px;
-  }
-  .watch-brief:before {
-    top: 13px;
-    left: 13px;
-  }
-  .watch-brief:after {
-    bottom: 13px;
-    right: 13px;
-  }
-  .watch-brief:after,
-  .watch-brief:before {
-    width: 11px;
-    height: 11px;
-  }
-  .watch-kicker {
-    font-size: 13px;
-    gap: 6px;
+    min-height: calc(var(--lesson-viewport) - 46px);
+    padding-inline: 2px;
   }
   .watch-brief h2.watch-question {
-    font-size: clamp(19px, 5.45vw, 26px);
-    line-height: 1.46;
-    margin: 15px 0 12px;
+    font-size: clamp(22px, 7.6vw, 32px);
+    margin: 10px 0 15px;
+    letter-spacing: 0;
   }
   .watch-brief .watch-hint {
-    font-size: 14px;
+    font-size: 15px;
+    max-width: 21em;
   }
   .watch-buttons {
-    margin-top: 21px;
-    width: 100%;
-    gap: 9px;
-    flex-direction: column;
+    margin-top: 30px;
   }
   watch-card .watch-buttons button {
-    font-size: 15px;
-    min-height: 46px;
-    padding: 9px 14px;
-    width: min(88%, 280px);
-  }
-  watch-card .watch-buttons .watch-secondary {
-    min-height: 36px;
-    padding: 5px 12px;
-    border-color: transparent;
+    min-height: 48px;
+    padding: 9px 21px;
   }
   .watch-cue {
-    gap: 10px;
-    padding: 9px 11px;
+    padding: 2px 0 10px;
     font-size: 15px;
-    margin-bottom: 10px;
   }
-  .watch-cue b {
-    padding-right: 10px;
-  }
+}
+
+.short-view .watch-brief {
+  padding-block: 8px 32px;
+}
+.short-view .watch-brief h2.watch-question {
+  font-size: 24px;
+  margin: 5px 0 9px;
+}
+.short-view .watch-brief .watch-hint {
+  font-size: 14px;
+}
+.short-view .watch-buttons {
+  margin-top: 18px;
 }

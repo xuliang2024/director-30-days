@@ -18,7 +18,9 @@ import {
 import * as c from '../training/runtime'
 
 export const scene = (i) =>
-  i === 1 ? { scene: '出门之前', term: '景别与信息', ask: '同样是出门，换一个景别，你会先发现什么？' } : c.S[i]
+  i === 1
+    ? { scene: '出门之前', term: '景别与信息', ask: '同样是出门，换一个景别，你会先发现什么？' }
+    : c.S[i]
 export const title = (i) => c.month[i - 1][0]
 export const lessons = (i) => (i === 1 ? c.firstLabel : c.labels)
 export const parts = [Eye, Film, Scan, Shuffle, CircleHelp, Scissors, Camera, PenLine]
@@ -53,7 +55,11 @@ export function Hours() {
   return (
     <label className="hours">
       <Clock3 size={15} />
-      <select value={c.session().hours} aria-label="每天训练时长" onChange={(e) => c.setHours(+e.target.value)}>
+      <select
+        value={c.session().hours}
+        aria-label="每天训练时长"
+        onChange={(e) => c.setHours(+e.target.value)}
+      >
         {[6, 7, 8].map((n) => (
           <option key={n} value={n}>
             每天 {n} 小时
@@ -95,9 +101,9 @@ export function Modal({ name, close, children, kind = '' }) {
   )
 }
 
-export function Outline({ day: i }) {
+export function Outline({ day: i, currentPart }) {
   const done = c.gates(i),
-    resume = c.resumePart(i)
+    resume = currentPart ?? c.resumePart(i)
   return (
     <Modal name="本日大纲" close={() => c.inspect(0)} kind="outline">
       <div className="outline-cover">
@@ -131,7 +137,8 @@ export function Outline({ day: i }) {
               <button
                 key={p}
                 className={'plain' + (p === resume ? ' current' : '')}
-                onClick={() => c.go(i, p)}
+                aria-current={p === currentPart ? 'step' : undefined}
+                onClick={() => (p === currentPart ? c.inspect(0) : c.go(i, p))}
                 data-lesson={p}
               >
                 <Icon size={17} className={done[p] ? 'gold' : ''} />
@@ -143,10 +150,12 @@ export function Outline({ day: i }) {
             )
           })}
         </div>
-        <button className="primary wide" onClick={() => c.go(i)}>
-          <Play size={16} fill="currentColor" />
-          {begun(i) ? '继续学习' : '开始学习'}
-        </button>
+        {currentPart == null && (
+          <button className="primary wide" onClick={() => c.go(i)}>
+            <Play size={16} fill="currentColor" />
+            {begun(i) ? '继续学习' : '开始学习'}
+          </button>
+        )}
       </div>
     </Modal>
   )

@@ -4,16 +4,18 @@ import React, { useLayoutEffect, useRef } from 'react'
 import {
   ArrowLeft,
   ArrowRight,
-  Check,
-  ChevronRight,
+  ChevronDown,
+  ChartNoAxesColumn,
+  NotebookPen,
+  BookOpen,
+  CircleHelp,
+  HardDriveDownload,
   Download,
-  Pause,
-  Play,
   Timer,
   ListChecks,
 } from 'lucide-react'
 import * as c from '../training/runtime'
-import { scene, title, lessons, parts } from './common'
+import { scene, title, lessons } from './common'
 import { checklist, experiment, pointTo } from '../training/focus'
 
 const chapters = [
@@ -190,7 +192,7 @@ function ExerciseHost() {
 function FirstDay({ hours, part }) {
   const frame = useRef(null),
     observer = useRef(null)
-  const src = useRef(`day1.html?embedded=1&h=${hours}&p=${part}&task=4`)
+  const src = useRef(`day1.html?embedded=1&h=${hours}&p=${part}&task=focus`)
   useLayoutEffect(() => () => observer.current?.disconnect(), [])
   function resize() {
     const el = frame.current,
@@ -393,53 +395,80 @@ function Exercise({ day, part }) {
   )
 }
 
-export default function Classroom({ session }) {
-  const { d, part, hours, spent, clockOn } = session
-  const done = c.gates(d)
+// The first day owns its stopwatch and editable notebook inside the frame.
+function firstAction(selector) {
+  document.getElementById('day1')?.contentDocument?.querySelector(selector)?.click()
+}
+
+function LessonBar({ session, show }) {
+  const { d, part, spent, clockOn, inNotebook } = session
+  const section = lessons(d)[part]
+  const toggleTimer = d === 1 ? () => firstAction('#watch') : c.toggleClock
+  const toggleNotes = () => firstAction(inNotebook ? '#nav [data-v=class]' : '#nav [data-v=book]')
+  return (
+    <header className="lesson-bar">
+      <nav aria-label="课堂导航">
+        <button className="plain back-home" aria-label="返回课程大纲" onClick={() => c.nav('#home')}>
+          <ArrowLeft size={17} />
+          <span>大纲</span>
+        </button>
+        <button
+          className="plain lesson-picker"
+          data-day={d}
+          data-part={part}
+          aria-current="step"
+          aria-label={`第 ${d} 天，第 ${part + 1} 节，${section}，切换小节`}
+          aria-haspopup="dialog"
+          title={title(d) + ' · 切换小节'}
+          onClick={() => c.inspect(d)}
+        >
+          第 {d} 天 <span>·</span> {section} <ChevronDown size={15} />
+        </button>
+      </nav>
+      {inNotebook && (
+        <button className="plain return-lesson" onClick={toggleNotes}>
+          返回练习
+        </button>
+      )}
+      <VoiceCoach day={d} part={part}>
+        <button className="clock" onClick={toggleTimer}>
+          <Timer size={16} />
+          {clockOn ? '暂停计时' : spent > 0 ? '继续计时' : '开始计时'}
+          {(spent > 0 || clockOn) && <small>{c.tc(spent)}</small>}
+        </button>
+        {d === 1 && (
+          <button onClick={toggleNotes}>
+            <BookOpen size={16} />
+            {inNotebook ? '返回练习' : '今日手记'}
+          </button>
+        )}
+        <hr />
+        <button onClick={() => c.nav('#progress')}>
+          <ChartNoAxesColumn size={16} />
+          学习进度
+        </button>
+        <button onClick={() => c.nav('#works')}>
+          <NotebookPen size={16} />
+          作品与手记
+        </button>
+        <button onClick={() => show('help')}>
+          <CircleHelp size={16} />
+          学习指南
+        </button>
+        <button onClick={() => show('backup')}>
+          <HardDriveDownload size={16} />
+          备份与恢复
+        </button>
+      </VoiceCoach>
+    </header>
+  )
+}
+
+export default function Classroom({ session, show }) {
+  const { d, part, hours } = session
   return (
     <main className="shell classroom">
-      <div className="between course-bar">
-        <div className="crumb">
-          <button className="plain" onClick={() => c.nav('#home')}>
-            <ArrowLeft size={16} />
-            大纲
-          </button>
-          <ChevronRight size={14} />
-          <button className="plain" onClick={() => c.inspect(d)}>
-            <b>DAY {c.pad(d)}</b>
-            <span>{title(d)}</span>
-          </button>
-        </div>
-        {d > 1 ? (
-          <button className={'clock' + (clockOn ? ' active' : '')} onClick={c.toggleClock}>
-            <Timer size={16} />
-            {spent || clockOn ? c.tc(spent) : '计时'}
-            {clockOn ? <Pause size={12} /> : <Play size={12} />}
-          </button>
-        ) : (
-          <small>已完成 {c.count(d)} / 8 节</small>
-        )}
-      </div>
-      <div className="lesson-nav" role="group" aria-label="切换小节">
-        {lessons(d).map((name, p) => {
-          const Icon = done[p] ? Check : parts[p]
-          return (
-            <button
-              key={p}
-              data-part={p}
-              aria-current={p === part ? 'step' : undefined}
-              onClick={() => c.go(d, p)}
-            >
-              <span className={done[p] ? 'gold' : ''}>
-                <Icon size={15} />
-                {c.timesFor(d)[p]}′
-              </span>
-              {name}
-            </button>
-          )
-        })}
-      </div>
-      <VoiceCoach day={d} part={part} />
+      <LessonBar session={session} show={show} />
       {d === 1 ? (
         <>
           <FirstDay hours={hours} part={part} />

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>第 01 天 · 出门之前 · 生活课｜下一场导演集训</title>
-<link rel="stylesheet" href="watch-card.css"><script src="watch-card.js"></script>
+<link rel="stylesheet" href="watch-card.css?v=0621745c75"><script src="watch-card.js?v=3dd6a7ae78"></script>
 <style>
 :root{color-scheme:dark;--bg:#101113;--plate:#1b1c20;--raised:#252629;--text:#f6f5f2;--dim:#a9a9b0;--mint:#ffc164;--sun:#ffd487;--line:#343539}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.62 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}a{color:var(--mint)}button,select,input,textarea{font:inherit;font-size:14px;color:inherit;background:#252629;border:1px solid #38393f;border-radius:9px;padding:8px 13px}button{cursor:pointer;font-weight:590;transition:background .15s,border-color .15s;line-height:1.5}button:hover{border-color:var(--mint);color:var(--mint)}button:focus-visible,a:focus-visible{outline:2px solid var(--sun);outline-offset:2px}button.on{border-color:#92682f;color:#ffd692;background:#392d1d}button.primary,button.primary:hover{background:var(--mint);color:#261807;border-color:var(--mint)}button.min{font-size:13px;padding:6px 11px}button.ghost{background:none;border:0;color:var(--dim)}button:disabled{opacity:.5;cursor:not-allowed}input[type=range]{accent-color:var(--mint);padding:0;flex:1;min-width:50px}
@@ -18,6 +18,7 @@ header .wordmark{display:none}header .top{min-height:0;padding:9px 0}header{posi
 .embedded main,.embedded .width{width:100%;padding:0}
 .embedded .top{min-height:0;flex-wrap:nowrap;padding:4px 0 12px}
 .embedded header{position:static;border:0}
+.embedded.focus-layout header{display:none}
 .embedded .intro{margin:10px 0 18px}
 #lessonView[hidden]{display:none}
 #main watch-card, #main .titlebar{margin-bottom:14px}
@@ -325,7 +326,10 @@ function stepHint(){
  if(k==='review')msg=!vals('bet')?'放片前先写预测，别让观众看见。':!vals('quote')&&!vals('guestQuote')?'记下自查发现，或初看者的原话。':!vals('fix')?'只选一个最早出现的误会，写下改法。':!vals('after')?'改一处再放一次，写下这次的变化。':'换个场景，写下复练结果。'
  box.textContent=complete(step())?'✓ 本节已完成，可以继续下一节。':msg
 }
-function sync(){stepHint();parent.postMessage({part:st.part},'*');
+function reportTools(){
+ if(window.frameElement)parent.postMessage({part:st.part,page,running,spent:st.spent},location.origin)
+}
+function sync(){stepHint();reportTools()
  let n=course.filter((x,i)=>complete(i)).length
  $('progress').textContent=n+' / 8 节'
  if($('condition'))$('condition').textContent=remaining(step())
@@ -337,7 +341,7 @@ function timer(){
  $('watch').textContent=(running?'Ⅱ ':'▷ ')+(st.spent>0?Math.floor(st.spent/3600)+':'+mm(st.spent%3600):'计时')
  $('watch').title=running?'暂停计时':'开始累计今天的学习时间'
 }
-setInterval(()=>{if(running){timer();if(++remain%15===0)save()}},1000)
+setInterval(()=>{if(running){timer();reportTools();if(++remain%15===0)save()}},1000)
 window.addEventListener('pagehide',()=>{timer();save()})
 function stream(k){return videos[k]}
 function endResources(){
@@ -366,7 +370,7 @@ function mount(k){
   try{let other=JSON.parse(localStorage.getItem('life1pilot_v1'))
    if(other?.answers&&(!data||Object.keys(other.answers).length>Object.keys(data.answers).length||other.kept&&!data.kept))data=other}catch{}
   el.savedAttempt=data
-  el.src='opening.html'
+  el.src='opening.html?layout=focus'
   return
  }
  const tag='<script>window.__RECOVER='+JSON.stringify(data||null).replaceAll('<','\\u003c')+';<\/script>'
@@ -415,7 +419,7 @@ function prepareFilm(k){
  const reveal=()=>{view.hidden=false}
  $('task').prepare({
    label:main?'两版对照 · 2 分 34 秒':name+' · 64 秒',
-   question:main?'开头只换两秒，\n你对她出门这件事的感觉变了吗？':q,
+   question:main?'开头只换两秒，\n你对她出门的感觉变了吗？':q,
    hint:main?'先比较两次开头，你的第一眼落在哪里？\n每次画面停下时，猜猜下一镜会拍什么。':'看到关键动作，点「在这里停下并记一帧」。\n可以前后挪一帧，找准你想选的时刻。',
    action:main?'看两版对照':'开始看片',
    onPlay:()=>{reveal();jump(0)},
@@ -545,7 +549,7 @@ function render(up=true){
  sync()
  if(up){
   window.scrollTo(0,0)
-  if(queryFirst.has('embedded') && window.frameElement?.getBoundingClientRect().top < 0)window.frameElement.scrollIntoView({block:'start'})
+  if(queryFirst.has('embedded') && window.frameElement)parent.scrollTo({top:0,behavior:'instant'})
  }
 }
 function viewed(){st.watched.main=true;$('watched').textContent='✓ 看过主课';sync()}
@@ -646,6 +650,7 @@ $('importer').onchange=async e=>{
 const queryFirst=new URLSearchParams(location.search),dayTime=[6,7,8].includes(+queryFirst.get('h'))?+queryFirst.get('h'):7
 if(queryFirst.has("embedded")){
  document.documentElement.classList.add("embedded")
+ if(queryFirst.get("task")==="focus")document.documentElement.classList.add("focus-layout")
  try{
   const retry=sessionStorage.getItem('nextscene.revisit')
   if(/^[0-7]$/.test(retry||'')&&queryFirst.get('p')==='1'){

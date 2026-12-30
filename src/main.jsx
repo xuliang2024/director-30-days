@@ -30,7 +30,7 @@ function Header({ mode, show }) {
             <button
               key={path}
               className="plain"
-              aria-current={(mode === 'day' ? 'home' : mode) === path ? 'page' : undefined}
+              aria-current={mode === path ? 'page' : undefined}
               onClick={() => course.nav('#' + path)}
             >
               <Icon size={18} />
@@ -73,14 +73,14 @@ function App() {
   }, [mode])
   return (
     <>
-      <Header mode={mode} show={setPanel} />
+      {mode !== 'day' && <Header mode={mode} show={setPanel} />}
       {warning && (
         <button className="alert" onClick={() => setPanel('backup')}>
           {warning}
         </button>
       )}
       {mode === 'day' ? (
-        <Classroom session={session} key={visit} />
+        <Classroom session={session} show={setPanel} key={visit} />
       ) : mode === 'progress' ? (
         <Progress />
       ) : mode === 'works' ? (
@@ -88,7 +88,7 @@ function App() {
       ) : (
         <Library filters={filters} setFilters={setFilters} />
       )}
-      {inspector !== 0 && <Outline day={inspector} />}
+      {inspector !== 0 && <Outline day={inspector} currentPart={mode === 'day' ? session.part : undefined} />}
       {panel && <Utilities panel={panel} close={() => setPanel(null)} />}
     </>
   )

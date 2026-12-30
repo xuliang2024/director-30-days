@@ -1,5 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { Mic, Pause, Volume2, RotateCcw, Play, Square } from 'lucide-react'
+import { Mic, Pause, Volume2, RotateCcw, Play, Square, Ellipsis, AudioLines } from 'lucide-react'
 import { Modal } from './common'
 import {
   noteFields,
@@ -212,63 +212,82 @@ function Commands({ day, part, close }) {
   )
 }
 
-export default function VoiceCoach({ day, part }) {
+export default function VoiceCoach({ day, part, children }) {
   const { status, auto, label, line, message } = useSyncExternalStore(subscribe, snapshot)
+  const [tools, setTools] = useState(false)
   const [mic, setMic] = useState(false)
   useLayoutEffect(() => connect(day, part), [day, part])
   const active = status === 'playing' || status === 'loading'
   const paused = status === 'paused'
   const finished = status === 'finished'
   const Icon = active ? Pause : paused ? Play : finished ? RotateCcw : Volume2
+  const action = active ? '暂停讲解' : paused ? '继续讲解' : finished ? '重听讲解' : label
   return (
     <>
-      <section className={'voice-strip' + (active ? ' speaking' : '')} aria-label="豆包语音老师">
-        <div className="voice-controls">
-          <button
-            className="voice-go"
-            onClick={togglePlay}
-            aria-label={active ? '暂停讲解' : paused ? '继续讲解' : finished ? '重听讲解' : label}
-          >
-            <Icon size={17} />
-            {active ? '暂停' : paused ? '继续听' : finished ? '重听' : label}
-          </button>
-          {(paused || active) && (
-            <button className="voice-restart" aria-label="从头重听" onClick={replay}>
-              <RotateCcw size={15} />
-            </button>
-          )}
-          <button
-            className="voice-auto"
-            role="switch"
-            aria-checked={auto}
-            aria-label="自动讲解"
-            title="进入练习和收到反馈时自动朗读"
-            onClick={toggleAuto}
-          >
-            <i />
-            自动讲解
-          </button>
-          <button
-            className="voice-mic"
-            onClick={() => {
-              silence()
-              pauseMedia()
-              setMic(true)
-            }}
-            aria-label="语音口令与口述笔记"
-          >
-            <Mic size={15} />
-            <span>说话</span>
-          </button>
-        </div>
-        {message ? (
-          <p role="status">{message}</p>
-        ) : line ? (
-          <p className="spoken" aria-live="off">
-            {line}
+      <div className="voice-strip">
+        <button className="plain voice-go" onClick={togglePlay} aria-label={action} title={action}>
+          <Icon size={17} />
+          <span>{active ? '暂停' : paused ? '继续听' : finished ? '重听' : label}</span>
+        </button>
+        <button
+          className="plain lesson-tools"
+          aria-label="课堂工具"
+          aria-haspopup="dialog"
+          aria-expanded={tools}
+          title="课堂工具"
+          onClick={() => setTools(true)}
+        >
+          <Ellipsis size={20} />
+        </button>
+        {message && (
+          <p className="voice-message" role="status">
+            {message}
           </p>
-        ) : null}
-      </section>
+        )}
+        {tools && (
+          <Modal name="课堂工具" kind="lesson-menu" close={() => setTools(false)}>
+            <h2>课堂工具</h2>
+            <div
+              className="lesson-actions"
+              onClick={(e) => {
+                if (e.target.closest('button')) setTools(false)
+              }}
+            >
+              {line && <p className="spoken">{line}</p>}
+              {(paused || active) && (
+                <button className="voice-restart" onClick={replay}>
+                  <RotateCcw size={16} />
+                  从头重听
+                </button>
+              )}
+              <button
+                className="voice-auto"
+                role="switch"
+                aria-checked={auto}
+                title="进入练习和收到反馈时自动朗读"
+                onClick={toggleAuto}
+              >
+                <AudioLines size={16} />
+                自动讲解
+                <i />
+              </button>
+              <button
+                className="voice-mic"
+                onClick={() => {
+                  silence()
+                  pauseMedia()
+                  setMic(true)
+                }}
+                aria-label="语音口令与口述笔记"
+              >
+                <Mic size={16} />
+                说话与口述笔记
+              </button>
+              {children}
+            </div>
+          </Modal>
+        )}
+      </div>
       {mic && <Commands key={day + '-' + part} day={day} part={part} close={() => setMic(false)} />}
     </>
   )

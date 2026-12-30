@@ -3283,7 +3283,8 @@ document.addEventListener('keydown', (e) => {
 const listeners = new Set()
 let revision = 0,
   visit = 0,
-  inspector = 0
+  inspector = 0,
+  firstTools = {}
 function update() {
   revision++
   for (const fn of listeners) fn()
@@ -3301,8 +3302,9 @@ export function session() {
     visit,
     inspector,
     hours: data.hours,
-    clockOn,
-    spent: R?.spent ?? 0,
+    clockOn: d === 1 ? !!firstTools.running : clockOn,
+    spent: (d === 1 ? firstTools.spent : R?.spent) ?? 0,
+    inNotebook: d === 1 && firstTools.page === 'book',
     warning: oneBad ? '存储已满，请备份' : largeBad ? '请备份图片' : '',
   }
 }
@@ -3339,6 +3341,7 @@ function leave() {
   for (const v of all('video')) v.pause()
   $('pop').close()
   inspector = 0
+  firstTools = {}
 }
 function route() {
   const match = /^#d([1-9]\d?)(?:-([1-8]))?$/.exec(location.hash)
@@ -3429,6 +3432,7 @@ export function bootstrap() {
       return
     }
     if (Number.isInteger(a?.part) && a.part >= 0 && a.part < 8 && mode === 'day' && d === 1) {
+      firstTools = a
       if (part !== a.part) {
         part = a.part
         history.replaceState(null, '', '#d1-' + (part + 1))
