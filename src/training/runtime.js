@@ -413,10 +413,41 @@ function player(view, track, opts = {}) {
 function controls(simple = false) {
   return `<div class=control><button class=primary id=play>▶ 播放</button><input id=scrub aria-label="逐帧定位" type=range min=0 max=191 step=1 value=0><output id=position></output></div><div class=control><button class=s id=replay>从头看</button>${simple ? '' : '<button class=s id=prevF>−1 帧</button><button class=s id=nextF>＋1 帧</button>'}<button class=s id=rate>1×</button><button class=s id=mute>静音</button></div>`
 }
+// Present the intention before drawing the first frame or offering answers.
+function watchClip({ label, question, hint, player, review, action, alternative, onReveal }) {
+  const stage = $('stage'),
+    view = stage.firstElementChild
+  const task = document.createElement('watch-card')
+  stage.prepend(task)
+  function reveal(play) {
+    view.hidden = false
+    onReveal?.()
+    if (play) {
+      player.seek(0)
+      player.play()
+    }
+  }
+  if (review) {
+    task.remind(question)
+    reveal(false)
+    return
+  }
+  hot = null
+  view.hidden = true
+  task.prepare({
+    label,
+    question,
+    hint,
+    action,
+    alternative,
+    onPlay: () => reveal(true),
+    onReview: () => reveal(false),
+  })
+}
 function pilot() {
   $('stage').innerHTML =
     `<div class=split><div><div class=clip>${can('blind')}<button class="l primary" id=mark>记下这一刻</button></div>${controls(true)}</div>
- <aside class=panel><div class=meta>第一次看　/　8 秒</div><h2 class=mt>${lesson.ask}</h2><div id=feel class=mt></div>
+ <aside class=panel><div class=meta>我的观察</div><div id=feel class=mt></div>
  ${note('first', '你以为接下来会发生什么？', '凭感觉说一句，也可以先留空。')}<div class="row mt">${B('part', '看三种拍法 →', 1, 's')}</div></aside></div>`
   const p = player(
     (f) => paint($('blind'), d, f / 24, 0),
@@ -457,6 +488,14 @@ function pilot() {
   }
   p.refresh()
   result()
+  watchClip({
+    player: p,
+    label: '凭直觉看 · 8 秒',
+    question: lesson.ask,
+    hint: '有了判断，就点「记下这一刻」。\n如果一直没注意到，等到片尾再选。',
+    action: R.seen ? '再看一遍' : '开始看片',
+    alternative: R.seen || R.mark != null ? '查看上次记录' : null,
+  })
 }
 function lab() {
   let v = R.cam || 0,
@@ -664,13 +703,13 @@ function puzzle() {
   stopper = () => clearTimeout(handle)
   draw()
 }
-function quiz() {
+function quiz(review = false) {
   if (stopper) stopper()
   let i = R.qi,
     [v, t, q, opt, yes, ex] = lesson.quiz[i],
     chosen = R.quiz[i]
   $('stage').innerHTML =
-    `<div class=split><div>${can('questionPic')}${controls(true)}<div class=control><button class=s id=qFrame>回到题目帧</button><small>${d === 23 ? '请点「从头看」听本题脚步。三个版本的画面相同。' : '点「从头看」复核前后动作。'}</small></div><div class="bar mt"><span class=meta>第 ${i + 1} / 3 题　·　${t.toFixed(2)} 秒</span><div class=row>${array(
+    `<div class=split><div>${can('questionPic')}${controls(true)}<div class=control><button class=s id=qFrame>回到题目帧</button><small>${d === 23 ? '想再听一次脚步声，点「从头看」。' : '点「从头看」复核前后动作。'}</small></div><div class="bar mt"><span class=meta>第 ${i + 1} / 3 题　·　${t.toFixed(2)} 秒</span><div class=row>${array(
       3,
     )
       .map(
@@ -678,21 +717,42 @@ function quiz() {
           `<button class="s ${i === j ? 'sel' : ''}" data-q=${j}>${R.quiz[j] != null ? '✓ ' : ''}${j + 1}</button>`,
       )
       .join('')}</div></div></div>
- <aside class=panel><h3>${q}</h3><div class=mt>${opt.map((a, k) => `<button data-opt=${k} class="choice ${k === chosen ? 'sel' : ''}">${'ABC'[k]}　${a}</button>`).join('')}</div>${chosen === null ? '<p class=note>先选一个，看看它怎样影响观众的判断。</p>' : `<div class="info mt ${chosen !== yes ? 'gold' : ''}">${chosen === yes ? '这个选择符合目标。' : '如果目标不变，试试「' + opt[yes] + '」。'}${ex}</div><div class="row mt"><button class=s id=angle>换镜试试</button>${i === 2 ? B('part', '去剪两版 →', 5, 'primary s') : '<button class="primary s" data-q="' + (i + 1) + '">下一题 →</button>'}</div>`}</aside></div>`
+ <aside class=panel id=quizChoices><h3>${q}</h3><div class=mt>${opt.map((a, k) => `<button data-opt=${k} class="choice ${k === chosen ? 'sel' : ''}">${'ABC'[k]}　${a}</button>`).join('')}</div>${chosen === null ? '<p class=note>先选一个，看看它怎样影响观众的判断。</p>' : `<div class="info mt ${chosen !== yes ? 'gold' : ''}">${chosen === yes ? '这个选择符合目标。' : '如果目标不变，试试「' + opt[yes] + '」。'}${ex}</div><div class="row mt"><button class=s id=angle>换镜试试</button>${i === 2 ? B('part', '去剪两版 →', 5, 'primary s') : '<button class="primary s" data-q="' + (i + 1) + '">下一题 →</button>'}</div>`}</aside></div>`
   const p = player(
     (f) => paint($('questionPic'), d, f / 24, v),
     () => [[0, v]],
+    { end: () => showFrame() },
   )
-  p.seek(Math.round(t * 24))
-  $('qFrame').onclick = () => p.seek(Math.round(t * 24))
-  hot = (k) => {
-    if (k === ' ') p.play()
+  function showFrame() {
+    p.seek(Math.round(t * 24))
+    $('quizChoices').hidden = false
   }
+  $('qFrame').onclick = showFrame
+  const answered = chosen != null
+  $('quizChoices').hidden = !answered
+  watchClip({
+    player: p,
+    label: '第 ' + (i + 1) + ' / 3 题 · 8 秒',
+    question: q,
+    hint:
+      (d === 23 ? '听清脚步声和人物动作的先后。' : '先带着问题看完整段。') +
+      '\n片尾会自动停在题目帧，再做选择。',
+    action: '看完再选',
+    alternative: answered ? '查看已选答案' : null,
+    review,
+    onReveal: () => {
+      if (answered) showFrame()
+      hot = (k) => {
+        if (k === ' ') p.play()
+      }
+    },
+  })
   all('[data-q]').forEach(
     (b) =>
       (b.onclick = () => {
         R.qi = +b.dataset.q
         quiz()
+        $('stage').scrollIntoView({ block: 'start' })
         sync()
       }),
   )
@@ -700,7 +760,7 @@ function quiz() {
     (b) =>
       (b.onclick = () => {
         R.quiz[i] = +b.dataset.opt
-        quiz()
+        quiz(true)
         sync()
       }),
   )

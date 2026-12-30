@@ -1524,3 +1524,15 @@ main.classroom {
     box-shadow: 0 0 15px #0003;
   }
 }
+.guided-plan {
+  margin-top: 18px;
+}
+/* Give the viewing task the only primary action until playback begins. */
+.classroom:has(.watch-brief:not([hidden])) .advance .primary {
+  background: var(--soft);
+  color: #dedee1;
+  border-color: var(--line);
+}
+.classroom:has(.watch-brief:not([hidden])) .guided-plan summary {
+  color: #c8c7c3;
+}

@@ -8,6 +8,8 @@ import { Works, Progress, Utilities } from './ui/Notebook'
 import { Outline } from './ui/common'
 import './training/exercises.css'
 import './studio.css'
+import '../watch-card.js'
+import '../watch-card.css'
 
 const tabs = [
   ['home', '课程大纲', LayoutGrid],

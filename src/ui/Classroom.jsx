@@ -41,6 +41,33 @@ function Film({ day }) {
     resume = useRef(record.watch)
   const lesson = scene(day),
     src = 'media/day-' + c.pad(day) + '.mp4'
+  const task = useRef(null),
+    player = useRef(null)
+  useLayoutEffect(() => {
+    const revealing = () => {
+      player.current.hidden = false
+    }
+    const hasPlace = resume.current > 0 && resume.current < 63.8
+    task.current.prepare({
+      label: lesson.term + ' · 64 秒',
+      question: lesson.ask,
+      hint:
+        day === 23
+          ? '画面一样，脚步声进来的时间不同。听完三版，比较你开始期待开门的时刻。'
+          : '同一件事有三种拍法。看完后想一想，哪一版最影响你的判断？',
+      action: hasPlace ? '从 ' + c.tc(resume.current) + ' 继续' : '看三种拍法',
+      onPlay: () => {
+        revealing()
+        const v = video.current
+        if (hasPlace && v.readyState >= 1) v.currentTime = resume.current
+        v.play().catch(() => {
+          if (v.isConnected) c.notify('请点视频上的播放键继续。')
+        })
+      },
+      alternative: '自己选片段',
+      onReview: revealing,
+    })
+  }, [day])
   function jump(t) {
     const v = video.current
     v.currentTime = t
@@ -56,58 +83,61 @@ function Film({ day }) {
     c.setWatch(day, 0, true)
   }
   return (
-    <div className="split film">
-      <div>
-        <video
-          id="video"
-          ref={video}
-          controls
-          playsInline
-          preload="metadata"
-          src={src}
-          onLoadedMetadata={(e) => {
-            if (resume.current > 0 && resume.current < 63.8 && !e.currentTarget.currentTime)
-              e.currentTarget.currentTime = resume.current
-          }}
-          onTimeUpdate={track}
-          onEnded={finish}
-          onError={() => c.notify('请保存示范片后播放。')}
-        />
-        <div className="row mt">
-          {chapters.map(([t, name]) => (
-            <button className="s" key={t} data-time={t} onClick={() => jump(t)}>
-              <small>{c.tc(t)}</small>　{name}
-            </button>
-          ))}
-        </div>
-        <div className="bar mt">
-          <small>{record.watched ? '✓ 已看完，随时回放' : '按原进度续看，播完自动记录。'}</small>
-          <a id="mp4" href={src} download={c.pad(day) + '-' + lesson.scene + '.mp4'}>
-            <Download size={15} />
-            保存示范片
-          </a>
-        </div>
-      </div>
-      <aside className="panel">
-        <span className="meta">看片练习　/　01:04</span>
-        <h2 className="mt">{lesson.term}</h2>
-        <p className="txt">{lesson.why}</p>
-        {lesson.lens.map((text, i) => (
-          <div key={i} className="focusLine">
-            <b>
-              {'ABC'[i]}　{lesson.names[i]}
-            </b>
-            <span>{text}</span>
+    <>
+      <watch-card ref={task}></watch-card>
+      <div className="split film" ref={player} hidden>
+        <div>
+          <video
+            id="video"
+            ref={video}
+            controls
+            playsInline
+            preload="metadata"
+            src={src}
+            onLoadedMetadata={(e) => {
+              if (resume.current > 0 && resume.current < 63.8 && !e.currentTarget.currentTime)
+                e.currentTarget.currentTime = resume.current
+            }}
+            onTimeUpdate={track}
+            onEnded={finish}
+            onError={() => c.notify('请保存示范片后播放。')}
+          />
+          <div className="row mt">
+            {chapters.map(([t, name]) => (
+              <button className="s" key={t} data-time={t} onClick={() => jump(t)}>
+                <small>{c.tc(t)}</small>　{name}
+              </button>
+            ))}
           </div>
-        ))}
-        <div className="mt info">{lesson.try}</div>
-        {!record.watched && (
-          <button className="mt" id="seen" onClick={finish}>
-            我已完整看过
-          </button>
-        )}
-      </aside>
-    </div>
+          <div className="bar mt">
+            <small>{record.watched ? '✓ 已看完，随时回放' : '按原进度续看，播完自动记录。'}</small>
+            <a id="mp4" href={src} download={c.pad(day) + '-' + lesson.scene + '.mp4'}>
+              <Download size={15} />
+              保存示范片
+            </a>
+          </div>
+        </div>
+        <aside className="panel">
+          <span className="meta">看片练习　/　01:04</span>
+          <h2 className="mt">{lesson.term}</h2>
+          <p className="txt">{lesson.why}</p>
+          {lesson.lens.map((text, i) => (
+            <div key={i} className="focusLine">
+              <b>
+                {'ABC'[i]}　{lesson.names[i]}
+              </b>
+              <span>{text}</span>
+            </div>
+          ))}
+          <div className="mt info">{lesson.try}</div>
+          {!record.watched && (
+            <button className="mt" id="seen" onClick={finish}>
+              我已完整看过
+            </button>
+          )}
+        </aside>
+      </div>
+    </>
   )
 }
 
@@ -152,16 +182,20 @@ function ExerciseHost() {
 function FirstDay({ hours, part }) {
   const frame = useRef(null),
     observer = useRef(null)
-  const src = useRef(`day1.html?embedded=1&h=${hours}&p=${part}`)
+  const src = useRef(`day1.html?embedded=1&h=${hours}&p=${part}&task=1`)
   useLayoutEffect(() => () => observer.current?.disconnect(), [])
   function resize() {
     const el = frame.current,
       doc = el.contentDocument
     const fit = () => {
-      if (el.isConnected) el.style.height = Math.ceil(doc.body.getBoundingClientRect().height + 8) + 'px'
+      if (!el.isConnected || el.contentDocument !== doc) return
+      const height = Math.ceil(doc.body.getBoundingClientRect().height + 8)
+      if (el.offsetHeight !== height) el.style.height = height + 'px'
     }
     observer.current?.disconnect()
-    observer.current = new ResizeObserver(fit)
+    // WebKit also lays out proportional video controls when the parent resizes.
+    // Write after the observation cycle so the child can finish its own reflow.
+    observer.current = new ResizeObserver(() => requestAnimationFrame(fit))
     observer.current.observe(doc.body)
     fit()
   }
@@ -182,12 +216,23 @@ function Exercise({ day, part }) {
     complete = c.gates(day)[part]
   return (
     <>
-      <div className="exercise-title">
-        <h2>{heading}</h2>
-        <p>{help}</p>
-      </div>
-      <Practice day={day} part={part} />
-      {part === 1 ? <Film day={day} /> : <ExerciseHost />}
+      {[0, 1, 4].includes(part) ? (
+        <>
+          {part === 1 ? <Film day={day} /> : <ExerciseHost />}
+          <div className="guided-plan">
+            <Practice day={day} part={part} />
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="exercise-title">
+            <h2>{heading}</h2>
+            <p>{help}</p>
+          </div>
+          <Practice day={day} part={part} />
+          <ExerciseHost />
+        </>
+      )}
       <div className="bar advance">
         <span className={complete ? 'gold' : 'muted'}>{complete ? '✓ 本节已完成' : required[part]}</span>
         <div className="actions">
@@ -261,12 +306,14 @@ export default function Classroom({ session }) {
       {d === 1 ? (
         <>
           <FirstDay hours={hours} part={part} />
-          <div className="actions first-end">
-            <button onClick={() => c.nav('#works')}>作品与手记</button>
-            <button onClick={() => c.go(2)}>
-              进入第二天 <ArrowRight size={16} />
-            </button>
-          </div>
+          {part === 7 && (
+            <div className="actions first-end">
+              <button onClick={() => c.nav('#works')}>作品与手记</button>
+              <button onClick={() => c.go(2)}>
+                进入第二天 <ArrowRight size={16} />
+              </button>
+            </div>
+          )}
         </>
       ) : (
         <Exercise day={d} part={part} />
