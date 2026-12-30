@@ -1,3 +1,4 @@
+import { results, stageEvidence } from './assessment'
 // The experiment uses the class footage. Repeating it with the learner's own
 // footage is listed separately in the expandable practice plan.
 const exercises = {
@@ -59,7 +60,7 @@ export function pointTo(selector) {
 export function checklist(p, z, day) {
   const text = (k) => !!z.txt[k]?.trim()
   const frames = z.board.filter((s) => s.pic || s.caption.trim()).length
-  const tests = z.quiz.filter((x) => x != null).length
+  const tests = results(day, z)
   const saved = (k) => !!z.saved[k]
   const work = [
     [
@@ -73,7 +74,10 @@ export function checklist(p, z, day) {
       [text('diff'), '说出差别', '[data-text=diff]'],
     ],
     [[z.seq.join('') === '0123', '排好四格', '.pieces']],
-    [[tests === 3, '完成 ' + tests + ' / 3 题', '#questionPic']],
+    [
+      [tests.clear, '符合目标 ' + tests.right + ' / 3 题', '#questionPic'],
+      [text('whyCut'), '写下依据', '[data-text=whyCut]'],
+    ],
     [
       [saved(0), '保存 A 版', '[data-ed="0"]'],
       [saved(1), '保存 B 版', '[data-ed="1"]'],
@@ -82,13 +86,19 @@ export function checklist(p, z, day) {
     [
       [frames >= 3, '分镜 ' + Math.min(frames, 3) + '/3', '#shots'],
       [text('take'), '记录成果', '[data-text=take]'],
+      [text('transfer'), '实作验证', '[data-text=transfer]'],
       [z.checks.shot, '实作确认', '[data-tick=shot]'],
     ],
     [
       [text('expect'), '预测', '[data-text=expect]'],
       [text('heard') || text('viewer'), '反馈', z.guest ? '[data-text=viewer]' : '[data-text=heard]'],
       [text('fix'), '修改', '[data-text=fix]'],
-      [text('change') && z.checks.review, '复看', text('change') ? '[data-tick=review]' : '[data-text=change]'],
+      [
+        text('change') && z.checks.review,
+        '复看',
+        text('change') ? '[data-tick=review]' : '[data-text=change]',
+      ],
+      ...stageEvidence(day, z),
     ],
   ]
   return work[p]

@@ -1,3 +1,5 @@
+import guide from './guide.json'
+import { results, migrateQuiz, stageEvidence, craft } from './assessment'
 import curriculum from './curriculum.json'
 import { S } from './scenes'
 import { audioTake } from './foley'
@@ -18,7 +20,16 @@ const $ = (id) => document.getElementById(id),
   clone = (o) => JSON.parse(JSON.stringify(o))
 const dayKey = 'nextscene.life.v1',
   K = 'nextscene.month.v3',
-  firstLabel = ['出门之前', '看懂差别', '电梯取景', '现场切镜', '换你判断', '重剪出门', '三镜实拍', '试映复盘'],
+  firstLabel = [
+    '出门之前',
+    '看懂差别',
+    '电梯取景',
+    '现场切镜',
+    '换你判断',
+    '重剪出门',
+    '三镜实拍',
+    '试映复盘',
+  ],
   labels = ['先凭直觉', '三版拆解', '镜头实验', '重排动作', '看片选择', '两版剪辑', '片场实作', '试映复盘']
 const phases = [
   [1, 9, '拍清一件事', '视线、空间和剪辑'],
@@ -106,8 +117,14 @@ let data = read(K) || { days: {}, last: 1, hours: 7 },
   hot = null,
   oneBad = false,
   largeBad = false
+// Persist historical choices before the first render and immediately after a backup import.
+function upgradeDays() {
+  for (const day of Object.keys(data.days)) rec(Number(day))
+}
+upgradeDays()
 function rec(i) {
   let z = data.days[i] || (data.days[i] = fresh())
+  migrateQuiz(z)
   if (!z.splitEvidence) {
     if (z.guest && z.txt.heard && !z.txt.viewer) {
       z.txt.viewer = z.txt.heard
@@ -123,13 +140,13 @@ const firstMasks = (z) => {
     f = (k) => t[k]?.trim()
   return [
     g.pilot?.done === 5,
-    Object.keys(z?.answers || {}).length === 8 && f('order') && z?.watched?.main,
+    results(1, z).clear && f('notice') && f('order') && z?.watched?.main,
     g.framer?.done === 10 && f('loss'),
     g.live?.save?.saved?.filter(Boolean).length === 6 && f('cuts'),
     z?.marks?.cake != null && z?.marks?.door != null && f('cat') && f('door'),
     g.studio?.done === 2 && f('two'),
     z?.poster?.filter(Boolean).length === 3 && z?.otherMiddle?.photo && f('intent') && z?.rehearsed,
-    f('bet') && (f('quote') || f('guestQuote')) && f('fix') && f('after'),
+    f('bet') && (f('quote') || f('guestQuote')) && f('fix') && f('after') && f('transfer'),
   ].map(Boolean)
 }
 function gates(i) {
@@ -141,10 +158,19 @@ function gates(i) {
     !!z.watched,
     z.slots.every(Boolean) && ok('diff'),
     z.seq.join('') === '0123',
-    z.quiz.filter((n) => n != null).length === 3,
+    results(i, z).clear && ok('whyCut'),
     z.saved.every(Boolean) && ok('edit'),
-    z.board.filter((h) => h.caption.trim() || h.pic).length >= 3 && z.checks.shot && ok('take'),
-    ok('expect') && (ok('heard') || ok('viewer')) && ok('fix') && ok('change') && !!z.checks.review,
+    z.board.filter((h) => h.caption.trim() || h.pic).length >= 3 &&
+      z.checks.shot &&
+      ok('take') &&
+      ok('transfer'),
+    ok('expect') &&
+      (ok('heard') || ok('viewer')) &&
+      ok('fix') &&
+      ok('change') &&
+      !!z.checks.review &&
+      stageEvidence(i, z).every((r) => r[0]) &&
+      (i !== 30 || !missingProduction()),
   ].map(Boolean)
 }
 const count = (i) => gates(i).filter(Boolean).length
@@ -422,7 +448,7 @@ function watchClip({ label, question, hint, player, review, action, alternative,
   stage.prepend(task)
   function reveal(play) {
     view.hidden = false
-    onReveal?.()
+    onReveal?.(play)
     if (play) {
       player.seek(0)
       player.play()
@@ -638,7 +664,10 @@ function lab() {
         (o ? '替换' : '留') + '第 ' + (i + 1) + (d === 23 ? ' 条' : ' 张')
       if (d === 23) document.querySelector('[data-hear="' + i + '"]').hidden = !o
       $('snapInfo' + i).textContent = o
-        ? 'ABC'[o.v] + '　' + sec(o.f) + (d === 23 ? '　偏移 ' + (o.shift || 0) + 's' : o.mono ? '　去色' : '')
+        ? 'ABC'[o.v] +
+          '　' +
+          sec(o.f) +
+          (d === 23 ? '　偏移 ' + (o.shift || 0) + 's' : o.mono ? '　去色' : '')
         : d === 23
           ? '等待试听'
           : '等待取景'
@@ -666,7 +695,9 @@ function lab() {
             : JSON.stringify(shot) === JSON.stringify(other)
         ) {
           notify(
-            d === 23 ? '两条声音相同。切换版本或移动脚步声再留。' : '两张画面相同。换一个版本或调整取景再留。',
+            d === 23
+              ? '两条声音相同。切换版本或移动脚步声再留。'
+              : '两张画面相同。换一个版本或调整取景再留。',
           )
           return
         }
@@ -833,16 +864,28 @@ function quiz(review = false) {
   let i = R.qi,
     [v, t, q, opt, yes, ex] = lesson.quiz[i],
     chosen = R.quiz[i]
+  const marks = results(d, R)
+  const next = array(3)
+    .map((n) => (i + n + 1) % 3)
+    .find((j) => R.quiz[j] !== lesson.quiz[j][4])
   $('stage').innerHTML =
     `<div class=split><div>${can('questionPic')}${controls(true)}<div class=control><button class=s id=qFrame>回到题目帧</button><small>${d === 23 ? '想再听一次脚步声，点「从头看」。' : '点「从头看」复核前后动作。'}</small></div><div class="bar mt"><span class=meta>第 ${i + 1} / 3 题　·　${t.toFixed(2)} 秒</span><div class=row>${array(
       3,
     )
       .map(
         (j) =>
-          `<button class="s ${i === j ? 'sel' : ''}" data-q=${j}>${R.quiz[j] != null ? '✓ ' : ''}${j + 1}</button>`,
+          `<button class="s ${i === j ? 'sel' : ''}" data-q=${j}>${R.quiz[j] === lesson.quiz[j][4] ? '✓ ' : R.quiz[j] != null ? '↺ ' : ''}${j + 1}</button>`,
       )
       .join('')}</div></div></div>
- <aside class=panel id=quizChoices><h3>${q}</h3><div class=mt>${opt.map((a, k) => `<button data-opt=${k} class="choice ${k === chosen ? 'sel' : ''}">${'ABC'[k]}　${a}</button>`).join('')}</div>${chosen === null ? '<p class=note>先选一个，看看它怎样影响观众的判断。</p>' : `<div class="info mt ${chosen !== yes ? 'gold' : ''}">${chosen === yes ? '这个选择符合目标。' : '如果目标不变，试试「' + opt[yes] + '」。'}${ex}</div><div class="row mt"><button class=s id=angle>换镜试试</button>${i === 2 ? B('part', '去剪两版 →', 5, 'primary s') : '<button class="primary s" data-q="' + (i + 1) + '">下一题 →</button>'}</div>`}</aside></div>`
+ <aside class=panel id=quizChoices><h3>${q}</h3><div class=mt>${opt.map((a, k) => `<button data-opt=${k} class="choice ${k === chosen ? 'sel' : ''}">${'ABC'[k]}　${a}</button>`).join('')}</div>
+ ${
+   chosen === null
+     ? '<p class=note>按题目中的目标来选。不同目标可以有不同拍法。</p>'
+     : `<div class="info mt ${chosen !== yes ? 'gold' : ''}" role=status>${chosen === yes ? '✓ 符合本题目标。' + ex : '↺ 还需订正。你选的方案能让人直接看到或听到题目要求的证据吗？'}</div>
+ ${chosen === yes ? '' : `<details class=mt><summary>查看分析，再改选</summary><p class=txt>${ex}</p></details>`}
+ <div class="row mt"><button class=s id=angle>换镜试试</button>${marks.clear ? '<button class="primary s" id=toEvidence>写判断依据 ↓</button>' : next === i ? '<small>请重新选择上面的方案。</small>' : '<button class="primary s" data-q="' + next + '">下一道待练题 →</button>'}</div>`
+ }</aside></div>`
+  if ($('toEvidence')) $('toEvidence').onclick = () => pointTo('[data-text=whyCut]')
   const p = player(
     (f) => paint($('questionPic'), d, f / 24, v),
     () => [[0, v]],
@@ -865,8 +908,9 @@ function quiz(review = false) {
     action: '看完再选',
     alternative: answered ? '查看已选答案' : null,
     review,
-    onReveal: () => {
-      if (answered) showFrame()
+    onReveal: (play) => {
+      if (play) $('quizChoices').hidden = true
+      else if (answered) showFrame()
       hot = (k) => {
         if (k === ' ') p.play()
       }
@@ -884,6 +928,7 @@ function quiz(review = false) {
   all('[data-opt]').forEach(
     (b) =>
       (b.onclick = () => {
+        R.firstTry[i] ??= +b.dataset.opt
         R.quiz[i] = +b.dataset.opt
         quiz(true)
         sync()
@@ -1182,6 +1227,8 @@ function production() {
  <h3 class=mt>今天在片场做这三件事</h3>${dayspec.steps.map((s, j) => tick('step' + j, s)).join('')}
  ${revBrief()}
  <hr class=rule><span class=meta>今日交付</span><h3 class=mt>${plan[6]}</h3>${note('take', '我完成了什么', '版本名、时长、文件位置和还差的一镜。', 3)}
+ <div class="info mt">今天的验证　${guide.days[d].transfer}</div>
+ ${note('transfer', '实作验证 · 哪个判断成立或失效了？', '记下片名、秒数、对照片段和依据。若尚未试映，请标为自查。')}
  ${tick('shot', '我已经实际做过这项练习')}<p class="note mt">分镜至少留三格。下方记录表能跟着手记一起导出。作品存放在你选的文件夹里。</p>
  </aside></div>
  <details class="panel gap supplemental"><summary>片场记录表 · 选填</summary><div class=bar><h3>${lesson.scene}</h3><button class=s id=addRow>＋ 增加一行</button></div><p class=note>浅字是试拍设想或模拟反馈。请换成自己的选择和真实观察。</p><div id=rows></div></details>`
@@ -2489,7 +2536,8 @@ const capstoneKit = (() => {
         ? '<details><summary>对照上一天的决定</summary>' +
           prev
             .map(
-              ([name, val]) => '<p class="paper note"><strong>' + esc(name) + '</strong>　' + esc(val) + '</p>',
+              ([name, val]) =>
+                '<p class="paper note"><strong>' + esc(name) + '</strong>　' + esc(val) + '</p>',
             )
             .join('') +
           '</details>'
@@ -2675,7 +2723,9 @@ const capstoneKit = (() => {
           msg('已播到片尾，保存了本地通看记录。')
         } else
           msg(
-            '中间还有跳过的片段。请从 ' + duration(Math.floor(watched())) + ' 补看到结尾，或选择外部通看自报。',
+            '中间还有跳过的片段。请从 ' +
+              duration(Math.floor(watched())) +
+              ' 补看到结尾，或选择外部通看自报。',
           )
       }
       el.src = obj.url
@@ -2695,6 +2745,9 @@ function capstoneRecord(i) {
 }
 function capstoneStatus(i) {
   return capstoneKit.status(i)
+}
+export function missingProduction() {
+  return DAYS.slice(23).find((day) => !capstoneStatus(day).done)
 }
 function capstoneClean(i, raw) {
   return capstoneKit.clean(i, raw)
@@ -2768,7 +2821,7 @@ function trainingCard() {
  ${workshop(d)}
  <details class=mt><summary>换成我的作品　·　再拍一次</summary><p class=note>从你做过的动画或自拍里截取 10–30 秒，标出动作起止、视线、切点和声响。复用原素材，保留一份原剪。只换今天练的这一项，再盲放给别人。</p>
  ${note('brief', '给搭档或动画师的一句话', '在什么动作开始时，给谁看什么，等到哪一下再切？')}
- <div class="info mt">没合适的旧片就试试　${again}</div>${note('transfer', '换场景还管用吗？', '写片名和秒数，写下在新场景失效或仍成立的一个判断。')}</details></section>`
+ <div class="info mt">没合适的旧片就试试　${again}</div></details></section>`
 }
 function revealReply(selector) {
   const reply = document.querySelector(selector)
@@ -2812,12 +2865,12 @@ function openAudit() {
   popup(
     '这套课能练到哪一步？',
     `<div class=info>适合有制作经验、要系统练导演基本功的人。目标是独立排、拍、剪一场让人看懂的戏，再完成一部 2–5 分钟原创短片。完成记录只说明做过练习。</div>
- <p class=txt>自审发现，原计划偏重取景与剪辑。已补充剧本围读、演员目标与阻力、搭档排练、摄影和声音沟通、独立试映与作品核验。每天 6–8 小时主要用来拍和改，短示范负责说明一个判断。</p>
+ <p class=txt>选镜题按题目给定的目标判断。请全部订正，再写依据。首答单独保留。每日实作要留下验证记录，第 9、15、23、30 天还要完成换场复测。只有自查的项目另标待试映。每天 6–8 小时包含拍、剪、排练与重做。</p>
  <h3>每阶段做一次陌生题</h3>
  ${[
    ['09', '赶上电梯', '静音看，初看者能否复述动作顺序？让他再指出哪一步最急。'],
    ['15', '多摆一副碗筷', '不报情绪名，看看观众能指出哪个动作让他感到好笑、紧张或失落。'],
-   ['23', '电梯外的脚步', '听声和静音各一次。能否讲清观众与人物谁先知道、为什么？'],
+   ['23', '电梯外的脚步', '听声和静音各一次。声音、观众察觉和人物可见反应各在何时？哪些是推测？'],
    ['30', '个人首映', '给出剧本、试拍、原剪和改剪。用一个切点、一次演员回应和一条声响说明取舍。'],
  ]
    .map(
@@ -2894,7 +2947,7 @@ const tests = {
   ],
   23: [
     '屋内等人，电梯到站后只有脚步远去',
-    '分别让两人只听和只看。问他们门外发生了什么、屋里的人何时知道。',
+    '分别让两人只听和只看。问他们门外发生了什么、何时察觉、屋里的人何时出现可见反应。',
     [
       ['听不出人在接近还是离开', '先只用脚步试响度渐变，避开对白最重要的字。', 23, 2],
       ['无法判断谁先知道', '写下眼神、声音、门口出现的先后顺序，试一次更换视点。', 19, 2],
@@ -2916,7 +2969,10 @@ function examHtml(i) {
   const [title, ask, problems] = tests[i],
     k = R.checks.diagnosis
   const options = [...problems, ['能复述，也能指出具体依据'], ['暂时只有我自己看过']]
-  return `<section class="panel gap" id=exam><div class=meta>阶段复测　/　换个场景</div><h3 class=mt>${title}</h3><p>${ask}</p><div class="row mt">${options.map(([a, b, day, j], n) => `<button class="s ${n === k ? 'sel' : ''}" data-exam="${n}">${a}</button>`).join('')}</div><div class=mt id=prescription></div>${note('checkpoint', '拍的是哪一版，判断有什么根据？', '作品名、秒数、听到的原话、下一次还要验证什么。')}</section>`
+  return `<section class="panel gap" id=exam><div class=meta>阶段复测　/　换个场景</div><h3 class=mt>${title}</h3><p>${ask}</p><div class="row mt">${options.map(([a, b, day, j], n) => `<button class="s ${n === k ? 'sel' : ''}" data-exam="${n}">${a}</button>`).join('')}</div><div class=mt id=prescription></div>${note('checkpoint', '复测依据 · 哪一版的哪一秒？', '作品名、改变的条件、看见或听见的证据、保留的代价。')}
+ <div id="screenProof">${note('screenQuote', '复测初看者原话 · 不提前解释', '先让对方复述，再追问依据。独自复看请选择上方的自查。')}</div>
+ ${i === 30 ? `<hr class=rule><h3>毕业片取舍 · 三处时间码</h3><p class=note>请选片内三个不同的时刻，用“分:秒 选择与影响”记录。最后核对下方的七份毕业片记录。</p>${craft.map((n, j) => note('timecode' + j, n + ' · 时间码与取舍', ['00:26 她把盘收回，使对方停手', '01:05 先响脚步，观众比她早一步警觉', '01:32 保留对视，舍掉多余的解释'][j])).join('')}${note('keepReason', '哪条建议你决定不采纳？', '我保留了哪处差异？它服务于什么意图？')}` : ''}
+ <small>自查可记录复测，进度页会标明待试映。这里只核对证据是否齐全，作品质量请由观众和指导者判断。</small></section>`
 }
 function examBind(i) {
   if (!tests[i]) return
@@ -2924,6 +2980,7 @@ function examBind(i) {
   const steps = tests[i][2]
   function select(k) {
     all('[data-exam]').forEach((b, n) => b.classList.toggle('sel', n === k))
+    $('screenProof').hidden = !Number.isInteger(k) || k === 4
     let item = Number.isInteger(k) ? steps[k] : null
     if (k === 3) item = ['', '换一个情境再看能否成立。保留对方指出的那一帧和原话。']
     if (k === 4) item = ['', '保留自查结果。等有新观众时，再核对他没有听过提示的回答。']
@@ -2943,6 +3000,12 @@ function examBind(i) {
   select(z.checks.diagnosis)
 }
 const headings = {
+  whyCut: '选镜依据',
+  screenQuote: '复测原话',
+  timecode0: '表演时间码',
+  timecode1: '声音时间码',
+  timecode2: '剪辑时间码',
+  keepReason: '保留理由',
   diagnosis: '复测判断',
   checkpoint: '复测依据',
   first: '第一眼',
@@ -2967,8 +3030,32 @@ function journal(i) {
     count(i) + '/8 节　主动计时 ' + minutesSpent(i) + ' 分钟',
     ...gates(i).map((s, j) => '- [' + (s ? 'x' : ' ') + '] ' + (i === 1 ? firstLabel : labels)[j]),
   ]
+  const record = i === 1 ? read(dayKey) : z
+  const score = results(i, record)
+  a.push(
+    '首次答对 ' +
+      score.firstRight +
+      ' / 已答 ' +
+      score.attempted +
+      '　订正后 ' +
+      score.right +
+      ' / ' +
+      score.total,
+  )
+  score.prior.forEach((label, n) => {
+    if (label) a.push('旧版留档 · 第 ' + (n + 1) + ' 题　' + label)
+  })
+  a.push(
+    '复练　' + guide.days[i].transfer,
+    ...guide.days[i].refs.map((id) => guide.refs[id].title + '　' + guide.refs[id].url),
+  )
   if (i === 1) {
     let w = read(dayKey)
+    if (w?.quizEdition === 2)
+      guide.days[1].keys.forEach((key, j) => {
+        if (w.answers[j] != null)
+          a.push('选镜 ' + (j + 1) + '　' + 'ABC'[w.answers[j]] + (w.answers[j] === key ? ' ✓' : ' 待订正'))
+      })
     if (w)
       a.push(
         ...Object.values(w.sub || {}).map((l) => l.note || ''),
@@ -3069,6 +3156,12 @@ function validateBackup(b) {
           valid(w.cam || 0, 3),
       )
       if (w.cap) w.cap = capstoneClean(+k, w.cap)
+      if (w.quizEdition === 2)
+        check(
+          Array.isArray(w.firstTry) &&
+            w.firstTry.length <= 3 &&
+            w.firstTry.every((v) => v == null || valid(v, 3)),
+        )
       check(
         w.slots.length === 2 &&
           w.slots.every(
@@ -3141,6 +3234,7 @@ $('restore').onchange = async (e) => {
     }
     if (!old) {
       data = b.data
+      upgradeDays()
       pictures = b.pictures
       await putPictures()
     }
@@ -3284,6 +3378,14 @@ export function nav(hash) {
 }
 export function go(i, p) {
   nav('#d' + i + '-' + ((p ?? resumePart(i)) + 1))
+}
+export function revisit(day, j) {
+  if (day === 1) {
+    try {
+      sessionStorage.setItem('nextscene.revisit', String(j))
+    } catch {}
+  } else rec(day).qi = j
+  go(day, day === 1 ? 1 : 4)
 }
 export function exportNotes(day) {
   const entries = day ? [day] : DAYS.filter((i) => touched(i) || count(i))

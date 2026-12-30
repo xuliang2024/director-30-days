@@ -1,0 +1,450 @@
+{
+  "refs": {
+    "cn": {
+      "title": "中央戏剧学院 · 电影电视系",
+      "section": "电影导演方向主要课程",
+      "note": "对比剧作、导演创作、摄影、录音、美术、影片分析与电影史，检查个人训练还缺哪一块。",
+      "url": "https://www.chntheatre.edu.cn/cn/undergraduate/zhuanye/detail/20047.html"
+    },
+    "afi": {
+      "title": "美国电影学院 AFI · 导演课程",
+      "section": "First Year · DIR 5131、535、537",
+      "note": "通过创作、剪辑分析和演员练习，把叙事、调度、表演与每个镜头的理由联系起来。",
+      "url": "https://conservatory.afi.com/directing-curriculum/"
+    },
+    "nfts": {
+      "title": "英国国家电影电视学院 NFTS · 剧情片导演",
+      "section": "Directing Fiction · 课程概览",
+      "note": "重视实际短片与跨专业协作。先约定一项各部门都能复述的拍摄目标。",
+      "url": "https://nfts.co.uk/directing-fiction"
+    },
+    "yale": {
+      "title": "耶鲁大学 Yale College Arts · 导演实务指南",
+      "section": "Read-Through、Rehearsals and Table Work、片场反馈",
+      "note": "先听首次读本，再讨论动机与关系，之后进空间排练。给演员简明反馈，避免替演员规定所有表现。",
+      "url": "https://collegearts.yale.edu/organizations/yale-film-alliance/resources/how-tos/directing-your-film"
+    },
+    "nyfa": {
+      "title": "纽约电影学院 NYFA · 演员如何拆解剧本",
+      "section": "Breakdown into Scenes and Beats、角色目标段",
+      "note": "区分剧本事实、人物想让对方做什么，以及为了得到回应而采取的行动。",
+      "url": "https://www.nyfa.edu/student-resources/how-to-analyze-a-script-for-actors/"
+    },
+    "purdue": {
+      "title": "普渡大学 · 连续性与蒙太奇讲义",
+      "section": "AD30400 · PDF 第 1–3 页",
+      "note": "讨论动作衔接、正反打、视线匹配与动作轴线。这里采用连续性剪辑这一具体语境。",
+      "url": "https://web.ics.purdue.edu/~fwinkler/AD30400_S20/AD30400_montage_continuity_S20.pdf"
+    },
+    "pov": {
+      "title": "哥伦比亚大学 · 主观镜头",
+      "section": "Point of View · 开头定义",
+      "note": "核对光学主观镜头与视线匹配的区别。更广的叙事信息分配另对照 AFI。",
+      "url": "https://filmglossary.ccnmtl.columbia.edu/term/point-of-view/"
+    },
+    "miami": {
+      "title": "迈阿密大学 · 电影术语表",
+      "section": "Close-up、Long shot、Zoom shot",
+      "note": "用来核对景别和变焦的基本含义。景别的身体截取范围只能作近似参考。",
+      "url": "https://web.as.miami.edu/personal/corax/filmtermsglossary.html"
+    },
+    "japan": {
+      "title": "《映像学》· 库里肖夫效应研究",
+      "section": "第 71 期 · Abstract",
+      "note": "区分整段组合意义与面部知觉变化。该研究不足以证明所有人都会产生同一种知觉。",
+      "url": "https://www.jstage.jst.go.jp/article/eizogaku/71/0/71_27/_article/-char/en"
+    },
+    "study": {
+      "title": "Frontiers in Psychology · 情境与面部解读",
+      "section": "2017 · Abstract 与实验结果",
+      "note": "情境能影响表情分类，效价与唤醒的显著变化只见于其中的恐惧条件。不可外推到所有情境。",
+      "url": "https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2017.01684/full"
+    },
+    "cam": {
+      "title": "哥伦比亚大学 · 摄影机运动",
+      "section": "Camera Movement · 末段虚拟运动",
+      "note": "分辨移动摄影机与未移动机位但画面产生运动感的情况。",
+      "url": "https://filmglossary.ccnmtl.columbia.edu/term/camera-movement/"
+    },
+    "zoom": {
+      "title": "哥伦比亚大学 · 变焦镜头",
+      "section": "Zoom Shot · 开头定义",
+      "note": "光学变焦通过改变焦距调整主体大小，需与后期裁切区分。",
+      "url": "https://filmglossary.ccnmtl.columbia.edu/term/zoom-shot/"
+    },
+    "axis": {
+      "title": "哥伦比亚大学 · 180 度原则",
+      "section": "180-Degree Rule · 定义及越轴实例",
+      "note": "同侧拍摄有助于保持银幕方向，也有刻意打破约定的实例。",
+      "url": "https://filmglossary.ccnmtl.columbia.edu/term/180-degree-rule/"
+    },
+    "mise": {
+      "title": "哥伦比亚大学 · 场面调度",
+      "section": "Mise-en-Scène · 开头定义",
+      "note": "不同教材的范围略有差异。该词条可帮助检查构图、人物、光线与环境等因素。",
+      "url": "https://filmglossary.ccnmtl.columbia.edu/term/mise-en-scene/"
+    },
+    "light": {
+      "title": "哥伦比亚大学 · 布光",
+      "section": "Lighting · 明暗对比",
+      "note": "光能改变形象与戏剧效果。具体锁机位、去色等操作是课内的验证办法。",
+      "url": "https://filmglossary.ccnmtl.columbia.edu/term/lighting/"
+    },
+    "sound": {
+      "title": "哥伦比亚大学 · 故事世界内的声音",
+      "section": "Diegetic Sound · 开头定义",
+      "note": "声音是否源于故事世界，与发声者此刻是否入画是两个问题。",
+      "url": "https://filmglossary.ccnmtl.columbia.edu/term/diegetic-sound/"
+    },
+    "off": {
+      "title": "里士满大学 · 电影声音词汇",
+      "section": "Offscreen sound、Sound perspective",
+      "note": "查看画外声与声音空间感两项。区分可见性、远近与声道定位。",
+      "url": "https://facultystaff.richmond.edu/~jriehl/local/music_in_film/terms.htm"
+    },
+    "master": {
+      "title": "Adobe · 主镜头与覆盖拍摄",
+      "section": "Master shot、Establishing shot 与拍摄建议",
+      "note": "行业实务解释，用来辅助辨别整场覆盖、其他角度与建立环境的镜头。与 UNLV 手册合看。",
+      "url": "https://www.adobe.com/creativecloud/video/production/cinematography/camera-shots-and-angles/master-shot"
+    },
+    "unlv": {
+      "title": "内华达大学拉斯维加斯分校 · 电影制作手册",
+      "section": "PDF 第 2 页 · Script Breakdown、Shot List",
+      "note": "以拍摄版剧本、拆解、镜头表及覆盖需求检查前期准备。",
+      "url": "https://www.unlv.edu/sites/default/files/media/document/2022-09/Film-ProductionGuide.pdf"
+    },
+    "wa": {
+      "title": "华盛顿大学 · 影片分析问题单",
+      "section": "English 345 · 第 1 页",
+      "note": "镜头、表演、场景、声音怎样引导理解与反应。适合检查拉片有没有超出记录时长。",
+      "url": "https://faculty.washington.edu/kgb/independent/handouts/film_questions.pdf"
+    },
+    "pew": {
+      "title": "皮尤研究中心 · 提问方法",
+      "section": "Open- and closed-ended questions、Question order",
+      "note": "已给出的选项或前一问能影响后续开放回答。用于设计试映访谈，不能证明某部影片的观众效果。",
+      "url": "https://www.pewresearch.org/writing-survey-questions/"
+    },
+    "exam": {
+      "title": "卡内基梅隆大学 · 出题指南",
+      "section": "Creating Exams · Distractors / length of response items",
+      "note": "让备选项长度大致相当，干扰项来自真正可能出现的误解。",
+      "url": "https://www.cmu.edu/teaching/assessment/assesslearning/creatingexams.html"
+    },
+    "alignment": {
+      "title": "卡内基梅隆大学 · 教学与评价一致性",
+      "section": "Align Assessments, Objectives, Instructional Strategies",
+      "note": "学习目标、学习活动和考核证据要相互对应。拍摄和指导表演要靠实际作品或过程证明。",
+      "url": "https://www.cmu.edu/teaching/assessment/basics/alignment.html"
+    }
+  },
+  "days": {
+    "1": {
+      "principle": "景别描述主体在画框里有多大。开头两版还换了拍摄对象，不能只归因于景别。",
+      "lab": "她想赶上电梯。回看前两秒，分开记看清物件、猜到漏拿、想提醒这三个时刻。按钮只记最后一项，没想提醒也成立。",
+      "transfer": "换拍忘带午餐。两位初看者各看一版，不点名物件。先问刚才发生了什么，再问哪一下让他这么想。",
+      "refs": [
+        "miami",
+        "purdue",
+        "pew"
+      ],
+      "keys": [
+        1,
+        2,
+        2,
+        0,
+        1,
+        0,
+        1,
+        0
+      ]
+    },
+    "2": {
+      "principle": "亮度、遮挡和位置都会影响视觉重心。",
+      "lab": "只比 B 和 C 的第一秒。锁住机位、曝光和红杯位置，只改变眼镜反光。A 还裁掉了头顶，不能单靠它说明反光的作用。",
+      "transfer": "给新观众看一秒，马上遮住。若先看到红杯，把杯子压暗再换人试。",
+      "refs": [
+        "mise",
+        "light",
+        "pew"
+      ]
+    },
+    "3": {
+      "principle": "前移会改变透视关系。固定机位的光学变焦改变焦距，后期裁切只改变取景范围。",
+      "lab": "在桌上摆近杯和远杯。先前移，再回原位裁到近杯一样大，对比远杯大小和遮挡。",
+      "transfer": "用找车票的动作引出一次移动。标出镜头开始跟谁走，停下多知道了什么。",
+      "refs": [
+        "cam",
+        "zoom",
+        "miami"
+      ]
+    },
+    "4": {
+      "principle": "同侧拍摄有助于保持银幕方向。对视还要匹配眼神高度和目标。",
+      "lab": "换拍递纸巾。先直切到轴线对面，再拍一条让观众看见摄影机绕过轴线的版本。",
+      "transfer": "让初看者画出座位和递纸方向。若都能看懂，指出哪个空间参照帮助了换边。",
+      "refs": [
+        "axis",
+        "purdue"
+      ]
+    },
+    "5": {
+      "principle": "方向可以转弯。连续性取决于观众能否把前后两处连成一条路。",
+      "lab": "换成送快递。保留相同的出发与到达镜头，分别用转弯过程和重复地标接上路程。",
+      "transfer": "请人复述起点、转角和终点。再删掉转角，找第一处被误会成折返的位置。",
+      "refs": [
+        "axis",
+        "purdue",
+        "wa"
+      ]
+    },
+    "6": {
+      "principle": "调度还包括人物与环境、道具、光和画框的关系。",
+      "lab": "给右边的人一个任务，让对方先吃。固定表演和镜头，第二条只把盘子挪到另一侧。",
+      "transfer": "静音放 15 秒，请人指出注意力从谁移到谁，凭哪个动作或物件判断。",
+      "refs": [
+        "mise",
+        "yale",
+        "afi"
+      ]
+    },
+    "7": {
+      "principle": "动作匹配先查姿势、握点和运动方向，再试切点。",
+      "lab": "24 帧每秒的三版从第 80、84、88 帧切入新镜，第一帧记为 0。四帧约 0.167 秒，只是试值。",
+      "transfer": "换拍抽书。静音看手是否伸了两次，开声核对落桌声，再解释你选择的切点。",
+      "refs": [
+        "purdue",
+        "wa"
+      ]
+    },
+    "8": {
+      "principle": "相邻画面可能改变人们怎样解释同一张脸。不同研究、不同观众的反应并不一致。",
+      "lab": "复制同一段脸，保留原声和时长。只将中间的满袋换成空袋。分开写下表情事实和心理推断。",
+      "transfer": "请初看者自由描述。如果两版都被看成疲惫，保留这个反例，试着解释原因。",
+      "refs": [
+        "study",
+        "japan",
+        "pew"
+      ]
+    },
+    "9": {
+      "principle": "节奏来自镜头长短，也来自动作快慢和等待。刀数没有固定的情绪效果。",
+      "lab": "重剪穿鞋。锁住总时长、表演和声轨，把一刀从拉紧鞋带前移到完成后。",
+      "transfer": "换拍赶电梯。一次静音放完，分开问发生了什么、哪一步最急。指出一处快却难懂的地方。",
+      "refs": [
+        "purdue",
+        "wa",
+        "alignment"
+      ]
+    },
+    "10": {
+      "principle": "同一句话在不同目标下可以有不同潜台词。气泡演示看不到说话时的气息。",
+      "lab": "让送礼人安心，再让他主动提换货。两遍都说“真合适”。录下搭档的自由回应，先听、再静音、最后看声画。",
+      "transfer": "各留一条有声对戏。记下哪个停顿改变了对方的回应。独练请标成预演，留待真人对戏验证。",
+      "refs": [
+        "afi",
+        "yale",
+        "nyfa"
+      ]
+    },
+    "11": {
+      "principle": "目标是想让对方做什么，策略是你怎样促成它。表情只是可能的表现。",
+      "lab": "先别规定笑容。告诉客人“别让店员接手，找机会自己把卡翻过来”。店员第二遍盯着卡不动。",
+      "transfer": "保留两条反应。哪一句话或动作让客人改用新策略？独自摆动作时先标为预演。",
+      "refs": [
+        "nyfa",
+        "yale",
+        "afi"
+      ]
+    },
+    "12": {
+      "principle": "群戏中，一人的反应可以成为下个人行动的起因。",
+      "lab": "三人合影，先指定谁需要谁靠近。再让被提醒的人晚转头，其他人根据他的变化来行动。",
+      "transfer": "改拍三人让座。静音看，谁先注意、谁发信号、谁最后才动？请观众指出对应动作。",
+      "refs": [
+        "mise",
+        "yale",
+        "wa"
+      ]
+    },
+    "13": {
+      "principle": "观众可以早于人物发现遗漏。看到、认出和想提醒是三件事。",
+      "lab": "找回首日两版。只挪桌面镜头，分别记手机入画、观众认出、人物给出察觉反应的时间，另记提醒意愿。",
+      "transfer": "试映不提手机。有人以为她故意没带也成立，记下他依据的线索。",
+      "refs": [
+        "afi",
+        "wa",
+        "pew"
+      ]
+    },
+    "14": {
+      "principle": "开盖、演员的可见反应、观众发现意外，可以不在同一时刻。",
+      "lab": "先比 A、B，锁住开盖动作和声音，只挪反应。24 帧素材里，半秒是 12 帧，8 帧约 0.33 秒。C 还改变了取景。",
+      "transfer": "换成吸管突然插进杯盖。记录转折和反应时刻，观众没笑也先听原因。",
+      "refs": [
+        "wa",
+        "afi"
+      ]
+    },
+    "15": {
+      "principle": "综合创作可以同时调光、表演和节奏。解释原因时需要再做单项对照。",
+      "lab": "两只杯子先做三种情绪版，再用同一条素材只改收杯前的停顿。不预告类型。",
+      "transfer": "换拍多摆的一副碗筷。先问发生了什么，再问凭什么这么想。记录意外读法。",
+      "refs": [
+        "wa",
+        "mise",
+        "pew"
+      ]
+    },
+    "16": {
+      "principle": "主线连接目标、阻力和选择。人物关系的变化也值得留镜头。",
+      "lab": "先写为什么现在要出门，找不到钥匙会失去什么。试留一镜没有新线索却改变人物关系的反应。",
+      "transfer": "交八格分镜和 30 秒样片。旁观者能解释“因为……所以……”吗？只能复述动作时，回头查动机。",
+      "refs": [
+        "afi",
+        "nyfa",
+        "wa"
+      ]
+    },
+    "17": {
+      "principle": "雨变大是刺激。人物为何在这时改变主意，还要看他自己的需要。",
+      "lab": "让借伞的人先催促，第二遍退一步。保持开头对白，给出主人也要出门的一条证据。",
+      "transfer": "请人指出何时改了对人物的看法。分开记录外界变化、人物目标和新的做法。",
+      "refs": [
+        "nyfa",
+        "yale"
+      ]
+    },
+    "18": {
+      "principle": "动作可见，动机需要推断。把照片翻面也可能为了保护隐私。",
+      "lab": "保留同一个翻照片动作，前镜分别接有人走近和整理杂物。声音、时长不变。",
+      "transfer": "先记对方复述的动作，再问他为何这么解释。若有多种解释，选一处补充线索。",
+      "refs": [
+        "nyfa",
+        "wa",
+        "study"
+      ]
+    },
+    "19": {
+      "principle": "叙事视点分配信息。光学主观镜头模拟角色眼中所见，贴脸拍仍可能是外部观察。",
+      "lab": "画三条时间线，记撑伞者、躲雨者和观众在何时知道湿肩这件事。圈出模拟人物所见的镜头，也可能没有。",
+      "transfer": "换拍让座。两版分别跟随让座者和被让座的人，观众早知道了哪件事？",
+      "refs": [
+        "pov",
+        "afi"
+      ]
+    },
+    "20": {
+      "principle": "主镜头覆盖整场或一段完整行动。补充覆盖可以是反打、听者反应、另一机位中景或细节。",
+      "lab": "先用主镜头剪一遍。第二版只加听者反应。建立镜头用于交代环境，未必覆盖全程。为填补缺口再拍属于补拍。",
+      "transfer": "把伞换成交钥匙。试拍完整条与反打，不用手部特写。说清新增镜头补出了什么。",
+      "refs": [
+        "master",
+        "unlv",
+        "purdue"
+      ]
+    },
+    "21": {
+      "principle": "拉片先记实际切点、声音、表演、视线和道具，再推测意图。",
+      "lab": "除了两段旧作，选一段你没参与制作的可合法观看的短片。每次先暂停猜下一镜，再核对真实选择。",
+      "transfer": "交两份旧作记录和一条外片对照。找一刀另剪，说明你猜的动机和实际效果有何差距。",
+      "refs": [
+        "wa",
+        "cn",
+        "afi"
+      ]
+    },
+    "22": {
+      "principle": "去色可检查明暗分离。情绪还受布景、表演和观看经验影响。",
+      "lab": "同一把椅子，锁机位、曝光和白平衡，先只移光源，再固定光位试冷暖。手机不能锁定时注明限制。",
+      "transfer": "一组问“先看哪里”，另一组问“像什么地方”。别把暖色与想家直接画等号。",
+      "refs": [
+        "light",
+        "mise",
+        "wa"
+      ]
+    },
+    "23": {
+      "principle": "门外脚步既可能来自故事世界，也可能在画框外。可见反应无法证明首次听到的时刻。",
+      "lab": "三版第一步声峰约在 2.65、0.66、3.45 秒，抬眼约从 2.65 秒开始。先只听再看画面。单声道里找远近的线索。",
+      "transfer": "录近、远两条“我在这儿”和空房底声。耳机与手机各听一遍，记被盖住的字，再调脚步。",
+      "refs": [
+        "sound",
+        "off",
+        "cn"
+      ]
+    },
+    "24": {
+      "principle": "选题要有彼此冲突的需要和选择的代价，还要能在现有条件下拍完。",
+      "lab": "面包店只做示范。给自己的故事写两种结局，做试角、场地踏勘、服装道具与收音测试。",
+      "transfer": "试拍一条，圈出最吵的位置与最难衔接的道具。交场景拆解表，写资源不足时先舍弃什么。",
+      "refs": [
+        "unlv",
+        "yale",
+        "cn"
+      ]
+    },
+    "25": {
+      "principle": "站位和演法各两种，共四条。比较时只选相差一个条件的两条。",
+      "lab": "同一件事，先固定站位试两种演法，再固定演法换站位。文件名标出站位、演法和条次。",
+      "transfer": "请人先复述两只手做了什么，再听他理解成什么。把重拍建议写进镜头表。",
+      "refs": [
+        "yale",
+        "unlv",
+        "alignment"
+      ]
+    },
+    "26": {
+      "principle": "空盘是一条线索。要表现不够分，还要交代需求人数和剩余份数。",
+      "lab": "用自己的题材拍脸、物件、全景三个开头。请摄影、美术或动画搭档分别复述开场要守住的关键线索。",
+      "transfer": "只放片头，请初看者说谁从哪来、在等什么。拍摄记录写下道具、进出方向和环境声。",
+      "refs": [
+        "nfts",
+        "mise",
+        "unlv"
+      ]
+    },
+    "27": {
+      "principle": "人物改变主意要先有原打算，再有刺激和可见反应。一个动作不能证明完整人格。",
+      "lab": "让对手第二次把空盘只推半程。先拍一条不中断的表演，再补另一人的反应。把方法移到毕业片上。",
+      "transfer": "静音播放，指出原打算、诱因和最后选择。找不到诱因时补拍人物注意到变化的一刻。",
+      "refs": [
+        "nyfa",
+        "yale",
+        "master"
+      ]
+    },
+    "28": {
+      "principle": "首尾呼应可以依靠形状、声音、动作或人物关系。末镜也可以留下问题。",
+      "lab": "先固定末镜时长，只换内容。再固定内容，改变停留时间。分别预测观众会记住的形状和关系。",
+      "transfer": "不要预告测试内容。几分钟后请初看者复述最后记住了什么，并追问是哪一镜让他这么想。",
+      "refs": [
+        "wa",
+        "afi",
+        "pew"
+      ]
+    },
+    "29": {
+      "principle": "先定希望观众何时知道。早猜到可能形成期待，也可能削弱揭晓。",
+      "lab": "早猜版保留第二只盘，晚猜版推迟它入画。先锁住声音，再单独查碰盘声。把这个方法用在自己的毕业片。",
+      "transfer": "每版另找初看者。分栏写原话、你的推断和下一刀改动。只有自己看过时记为自查。",
+      "refs": [
+        "pew",
+        "exam",
+        "afi"
+      ]
+    },
+    "30": {
+      "principle": "导演阐述需要能在成片中找到证据。笑容能暗示关系缓和，不能单独证明已成为朋友。",
+      "lab": "让未参与制作的人通看。与首日旧作对片，选表演、声音、剪辑各一个时间码，说清改变和代价。",
+      "transfer": "交 2–5 分钟毕业片、原剪与改剪、观众原话、三处时间码。举一处你决定不采纳的建议并解释。",
+      "refs": [
+        "afi",
+        "nfts",
+        "alignment",
+        "pew"
+      ]
+    }
+  }
+}

@@ -69,17 +69,17 @@ const games={"framer":"<!doctype html><html lang=\"zh-CN\"><head><meta charset=\
 ]
 const chapters=[[0,'你会叫住她吗'],[36,'对比开头'],[60,'看距离'],[78,'看动作'],[96,'看反应'],[114,'看细节'],[132,'换你导演']]
 const test=[
- ['look','只看这张脸，想知道她离桌子有多远，下一镜怎么拍？',['再靠近她的眼睛','让她、门和桌子一起入画','单拍门把手'],1,'把起点和终点放在一张画面里，观众自己就能量出这趟回头路。',60],
- ['table','想让人替她着急，钥匙被提起时还得留下什么？',['没跟手一起走的手机','她的鞋','门外的路'],0,'看到桌上还剩什么，再看到她走开，才有理由想叫住她。',114],
- ['room','这张全景已经说明了位置。若想让观众跟着她猜，开头有何风险？',['看不见门框','分不清桌子在哪边','有人一眼就认出了手机'],2,'全景能同时交代很多东西。若要晚一点揭晓，先看看画框边缘。',132],
- ['waist','要让人看清她在摸挎包，没去开门，哪组信息最重要？',['钟和窗','手、挎包和门把手','两眼和眉毛'],1,'手在往哪儿走，需要能比较的目标。中景常能把两者都留下。',78],
- ['pocket','只看手，你知道她什么时候想起来了吗？下一镜试哪一种？',['再拍一次手','切鞋底','看她停顿、抬眼和回头'],2,'动作停下来和心里想明白，是两个时刻。留住表情，看看两者差几拍。',96],
- ['turn','想让观众顺着她的眼睛找，什么时候给桌面？',['眼睛转向桌子以后','转头前先解释答案','她已经拿到手机之后'],0,'先让她发出视线，再把视线接到桌面。若先给桌面，观众就可能提前知道了。',96],
- ['find','拿手机这一下，什么画面最能证明东西进了她手里？',['转头的脸','手碰到手机并带它离开台面','出门的脚'],1,'让接触、带离都在画面里发生。只看伸手，会给观众留下结果未定的空间。',114],
- ['end','两版试映，你想知道开头两秒有没有影响，怎么做更公平？',['找两位没看过的人各看一版，同样问「你在等什么」','告诉两个人这是忘带手机的戏','让同一个人把两版来回看五次再猜第一次感受'],0,'第一遍有新鲜感。第二遍可以比证据，无法重置记忆。两位观众的反应是线索，样本仍然很小。',146]
+ ["look", "只看这张脸，想知道她离桌子有多远，下一镜怎么拍？", ["桌面物件摆放的俯拍", "她和桌子同框的全景", "她回头张望的侧近景"], 1, "同框能看出大致路程。拍回头交代方向，俯拍桌面交代物件，都缺少人与桌的距离参照。", 60],
+ ["table", "想让人替她着急，钥匙被提起时还得留下什么？", ["她出门前低头合上包的拉链", "钥匙碰到门把时晃动的挂件", "钥匙离开后还在桌上的手机"], 2, "留下手机给观众一条她可能漏拿的线索。匆忙关包也能制造压力，却不交代遗漏了什么。", 114],
+ ["room", "这张全景已经说明了位置。若想让观众跟着她猜，开头有何风险？", ["有人分不清她是进还是出", "有人看不清她的手往哪伸", "有人先认出了桌上的手机"], 2, "同框交代了空间，也可能提前泄露线索。找一位初看者复述，看看这件事有没有发生。", 132],
+ ["waist", "要让人看清她在摸挎包，没去开门，哪组信息最重要？", ["伸出的手、包口和门把手", "包里的物品和翻动的手指", "她的脸、视线和门的方向"], 0, "让两处可能的目标同时可见。只拍包里能看清翻找，但交代不了她的手离门把有多近。", 78],
+ ["pocket", "只看手，你知道她什么时候想起来了吗？下一镜试哪一种？", ["接翻找后停下的指尖", "接抬眼、停顿和回头", "接她回望的桌面物件"], 1, "抬眼和回头提供人物反应，能推测她想起了什么。确切的心理时刻仍然无法直接看见。", 96],
+ ["turn", "想让观众顺着她的眼睛找，什么时候给桌面？", ["眼神转向桌子以后", "手已经拿起手机时", "在她抬眼之前先给"], 0, "先看人，再沿视线切到目标。提前给桌面会让观众先发现，拿起才给则略去了寻找的过程。", 96],
+ ["find", "拿手机这一下，什么画面最能证明东西进了她手里？", ["手机消失后再给空桌面", "手接触手机并带离桌面", "手指合拢时切到她的脸"], 1, "连续看见接触和带离，比靠反应或空桌面推断更能证明是她拿起了手机。", 114],
+ ["end", "两版试映，你想知道开头两秒有没有影响，怎么做更公平？", ["两位新人各看一版，同样问刚才发生了什么", "同一人连续看两版，再请他指出更早的线索", "两位新人各看一版，先让他们留意桌上手机"], 0, "分开看能减少已知结局的影响。点名物件会引导注意。两人意见只能提供个案线索。", 146]
 ]
 const blocks=['看片与拆解','游戏与排练','作品实践','试映与复盘'],dur=[60,90,180,90],letters=['A','B','C']
-const notebookFields=[['order','把「拍近一点」改成一句能照做的话','她做什么时，拍哪一部分？等到哪一下才切走？'],['loss','这次取景，你放弃了什么？','比如，按键看清楚了，但我看不出他在替谁按。'],['cuts','哪一刀可以删？','场景、第几秒、删了之后还看得清什么？'],['cat','如果想看清收壶的动作','这次该给谁更多空间？杯口还能看到吗？'],['door','如果想先让人好奇他为什么停','先藏哪双筷子？到哪一步才让它入画？'],['two','写下 A 和 B 最关键的区别','手机最早出现在哪里？观众当时在等什么？'],['intent','观众看完杯子戏会怎么想？','比如，乙怕甲烫着，甲却误会了。'],['bet','试映前的预测','我希望观众在哪一秒，开始担心什么？'],['quote','自查发现','隔一会儿复看，第几秒有疑问？'],['guestQuote','初看者的原话','他刚才在等什么？不要先解释。'],['fix','下一版只改一处','对应第一处没跟上的位置，提前、推迟、放宽还是切近？'],['after','改完再看一次','这次看清了什么？还有哪处值得留给观众猜？']]
+const notebookFields=[['notice','三个时刻分别在哪里？','看见物件、猜到会忘带、想提醒。分别记秒数或写没发生。'],['transfer','换成另一件生活小事，结果怎样？','试拍忘带午餐。写下新场景、改了什么和复看的依据。'],['order','把「拍近一点」改成一句能照做的话','她做什么时，拍哪一部分？等到哪一下才切走？'],['loss','这次取景，你放弃了什么？','比如，按键看清楚了，但我看不出他在替谁按。'],['cuts','哪一刀可以删？','场景、第几秒、删了之后还看得清什么？'],['cat','如果想看清收壶的动作','这次该给谁更多空间？杯口还能看到吗？'],['door','如果想先让人好奇他为什么停','先藏哪双筷子？到哪一步才让它入画？'],['two','写下 A 和 B 最关键的区别','手机最早出现在哪里？观众当时在等什么？'],['intent','观众看完杯子戏会怎么想？','比如，乙怕甲烫着，甲却误会了。'],['bet','试映前的预测','我希望观众在哪一秒，开始担心什么？'],['quote','自查发现','隔一会儿复看，第几秒有疑问？'],['guestQuote','初看者的原话','他刚才在等什么？不要先解释。'],['fix','下一版只改一处','对应第一处没跟上的位置，提前、推迟、放宽还是切近？'],['after','改完再看一次','这次看清了什么？还有哪处值得留给观众猜？']]
 const cuePoints=[[0,'A 版'],[7,'B 版'],[14,'先猜'],[19,'同一秒'],[26,'找原因'],[36,'选一次'],[49,'学叫法'],[55,'换个目标']]
 const prompts=[
  ['cake','水快满了',cuePoints,'你第一次想喊「停」是在哪一秒？','回看分屏，找水面和杯口之间的空隙。你标记时还剩多少？若你没想喊停，就留一帧最接近杯口的画面。'],
@@ -272,7 +272,16 @@ const button=(a,s,v='',c='')=>`<button data-a="${a}" data-v="${v}" class="${c}">
 const KEY='nextscene.life.v1',defaults=()=>({part:0,answers:{},assign:{},marks:{},texts:{},sub:{},watched:{},poster:[],lengths:[3,3,3],edition:0,otherMiddle:null,pred:0,source:0,quiz:0,spent:0,todo:[],schedule:0})
 let st=defaults(),available=true
 try{st={...st,...(JSON.parse(localStorage.getItem(KEY))||{})}}catch{available=false}
-function splitFirst(){if(!st.split){if(st.source===1&&st.texts.quote&&!st.texts.guestQuote){st.texts.guestQuote=st.texts.quote;delete st.texts.quote}st.split=true}}
+function splitFirst(){
+ if(st.quizEdition!==2){
+   st.priorQuiz={...st.answers}
+   st.answers={}
+   st.firstTry=[]
+   st.quizEdition=2
+   st.quiz=0
+ }
+ if(!Array.isArray(st.firstTry))st.firstTry=[]
+ if(!st.split){if(st.source===1&&st.texts.quote&&!st.texts.guestQuote){st.texts.guestQuote=st.texts.quote;delete st.texts.quote}st.split=true}}
 splitFirst()
 let page='class',running=false,startTime=0,remain=0,flash,urls=[],urlsToday=[],ownurl=null,whichFilm=0,whichPhoto=0,showTimer=0,fromFrame=0
 const step=()=>st.part,cur=()=>course[step()],vals=k=>(st.texts[k]||'').trim()
@@ -287,14 +296,16 @@ function save(){
 function toast(t){clearTimeout(flash);$('flash').textContent=t;$('flash').hidden=false;flash=setTimeout(()=>$('flash').hidden=true,2400)}
 function dl(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),12000)}
 function field(k){let [,name,hint]=notebookFields.find(x=>x[0]===k);return `<label>${name}<textarea data-text="${k}" placeholder="${esc(hint)}">${esc(st.texts[k])}</textarea></label>`}
+function quizRight(i){return st.answers[i]===test[i][3]}
+function correctCount(){return test.filter((_,j)=>quizRight(j)).length}
 function complete(i){
  let q=st.sub[course[i][4]]
- return !![st.sub.pilot?.done===5, Object.keys(st.answers).length===test.length&&vals('order')&&st.watched.main,st.sub.framer?.done===10&&vals('loss'),st.sub.live?.save.saved.filter(Boolean).length===6&&vals('cuts'),st.marks.cake!=null&&st.marks.door!=null&&vals('cat')&&vals('door'),st.sub.studio?.done===2&&vals('two'),st.poster.filter(Boolean).length===3&&st.otherMiddle?.photo&&vals('intent')&&st.rehearsed,(vals('quote')||vals('guestQuote'))&&vals('fix')&&vals('after')&&vals('bet')][i]
+ return !![st.sub.pilot?.done===5, correctCount()===test.length&&vals('notice')&&vals('order')&&st.watched.main,st.sub.framer?.done===10&&vals('loss'),st.sub.live?.save.saved.filter(Boolean).length===6&&vals('cuts'),st.marks.cake!=null&&st.marks.door!=null&&vals('cat')&&vals('door'),st.sub.studio?.done===2&&vals('two'),st.poster.filter(Boolean).length===3&&st.otherMiddle?.photo&&vals('intent')&&st.rehearsed,(vals('quote')||vals('guestQuote'))&&vals('fix')&&vals('after')&&vals('transfer')&&vals('bet')][i]
 }
 function remaining(i){
  let d=st.sub[course[i][4]]
- let desc=['记录两次感受，各选一次，留下一句观察','看完主课，做八次判断，写一句口令','十关各留一镜，写下取舍','三场各存两版，写下能删的一刀','每部标一个时间点，各写一句','收下 A、B 版，记录关键一刀','A、B 各有中间一格，首尾共用，试映并写意图','写下预测、反馈、改动和复看结果']
- let base=i===3?((d?.save.saved.filter(Boolean).length||0)+' / 6 版'):d?d.done+' / '+d.total:i===1?Object.keys(st.answers).length+' / 8 题':i===6?(st.poster.filter(Boolean).length+Number(!!st.otherMiddle?.photo))+' / 4 格':''
+ let desc=['记录两次感受，各选一次，留下一句观察','看完主课，订正八题，记三个时刻和口令','十关各留一镜，写下取舍','三场各存两版，写下能删的一刀','每部标一个时间点，各写一句','收下 A、B 版，记录关键一刀','A、B 各有中间一格，首尾共用，试映并写意图','记录预测、反馈、改动、复看与换场验证']
+ let base=i===3?((d?.save.saved.filter(Boolean).length||0)+' / 6 版'):d?d.done+' / '+d.total:i===1?correctCount()+' / 8 达标':i===6?(st.poster.filter(Boolean).length+Number(!!st.otherMiddle?.photo))+' / 4 格':''
  return (base?base+'　':'')+(complete(i)?'✓ 练习已记录':desc[i])
 }
 function stepHint(){
@@ -306,11 +317,12 @@ function stepHint(){
  const total={framer:10,live:6,studio:2}[k]
  let msg=''
  if(total)msg=done+' / '+total+'　'+(done===total?oneMore[k]:k==='framer'?'按本镜要求拖动取景框，合适时点「拍下这镜」。':k==='live'?'看清目标，再点小窗切镜。每场要存两个版本。':'点时间条选一镜，再点下方画面替换。A、B 各存一版。')
+ if(k==='film')msg=!st.watched.main?'先看完整示范。':correctCount()<8?'已符合目标 '+correctCount()+' / 8 题。回看标 ↺ 的题，再换一次选择。':!vals('notice')?'记下看到、推断、想提醒的时刻，没发生也可以。':'写一句具体的导演口令。'
  if(k==='shoot'){
    const empty=[0,1,2].find(i=>!st.poster[i])
    msg=empty!=null?'先完成第 '+(empty+1)+' 格。'+spec[empty]+'，画下来或放入照片。':!st.otherMiddle?.photo?'切到 '+(st.edition?'A':'B')+' 版，只换中间一格。':!vals('intent')?'写下想让观众怎样理解拿杯子的动作。':'点「无字试映」，完整看完三格。'
  }
- if(k==='review')msg=!vals('bet')?'放片前先写预测，别让观众看见。':!vals('quote')&&!vals('guestQuote')?'记下自查发现，或初看者的原话。':!vals('fix')?'只选一个最早出现的误会，写下改法。':'改一处再放一次，写下这次的变化。'
+ if(k==='review')msg=!vals('bet')?'放片前先写预测，别让观众看见。':!vals('quote')&&!vals('guestQuote')?'记下自查发现，或初看者的原话。':!vals('fix')?'只选一个最早出现的误会，写下改法。':!vals('after')?'改一处再放一次，写下这次的变化。':'换个场景，写下复练结果。'
  box.textContent=complete(step())?'✓ 本节已完成，可以继续下一节。':msg
 }
 function sync(){stepHint();parent.postMessage({part:st.part},'*');
@@ -373,15 +385,19 @@ function lesson(){
  return `<div class=split><div>${launch('main',chapters)}<p class=note>2 分 34 秒，有动作音效和画面标注。已经做过第一节，可以从「对比开头」开始。在每个停格前先猜下一镜。</p><div class="row mt"><span id=watched class=quiet>${st.watched.main?'✓ 看过主课':'播到片尾会自动记录'}</span>${button('viewed','已经看过单独视频','','min')}</div></div><aside class=panel><div class="bar"><div class=sublabel>看片时，做四件事</div>${button('compare','同一秒换拍法 ↗',-1,'primary min')}</div>
  <details class=mt><summary>先判断，再看四个景别各能交代什么</summary><div class=flow>${[['全景','门和桌子离得多远？拿手指画出折回去的路。'],['中景','她朝门把手伸手了吗？看她的手停在了哪里。'],['近景','按暂停，找出她从低头到意识到不对劲的瞬间。'],['特写','试着挡住手机，只看拿钥匙的手。你还想叫住她吗？']].map(([k,v])=>`<article><div class=row>${tag(k)}<p>${v}</p></div></article>`).join('')}</div><small class=mt>景别看主体在画框内占多少。它和人数、焦距是不同的概念。人物全身、腰部以上、胸肩以上、局部可以作粗略参考，具体边界因拍法而异。</small></details></aside></div>
  <div id=quiz class=section></div>
- <div class=panel>${field('order')}<small>试用「在……时，保留……，直到……才切，让观众……」说清楚自己的选择。</small></div>`
+ <div class=panel><h3>同一次出门，三种判断</h3><p class=note>按键只代表你想叫住她。两版连拍摄对象都变了，不能只归因于景别。第二遍已经知道结果，适合拆镜。没发生的感受留作反例。</p>${field('notice')}${field('order')}<small>试用「在……时，保留……，直到……才切，让观众……」说清楚自己的选择。</small></div>`
 }
 function quiz(){
  let i=st.quiz,[k,q,choices,target,t,sec]=test[i],n=st.answers[i]
- $('quiz').innerHTML=`<div class=bar><h2>八次选镜</h2><div class=row>${test.map((x,j)=>button('question',(st.answers[j]!=null?'✓ ':'')+(j+1),j,'min '+(j===i?'on':''))).join('')}</div></div>
+ const next=test.map((_,j)=>(i+1+j)%8).find(j=>!quizRight(j))
+ const first=test.filter((q,j)=>st.firstTry[j]===q[3]).length
+ const old=Object.keys(st.priorQuiz||{}).length
+ $('quiz').innerHTML=`<div class=bar><h2>八次选镜</h2><small>首次答对 ${first}　·　当前达标 ${correctCount()} / 8</small><div class=row>${test.map((x,j)=>button('question',(quizRight(j)?'✓ ':st.answers[j]!=null?'↺ ':'')+(j+1),j,'min '+(j===i?'on':''))).join('')}</div></div>
+ ${old?'<p class=note>旧版 '+old+' 次选择已留档。新版选项和考核已改变，请重新判断。</p>':''}
  <h3 class="firstTodo mt">${q}</h3>
  <div class="pair mt"><div class=spot>${pic(k)}<span>练习 ${num(i+1)} / 08</span></div>
  <div>${choices.map((s,j)=>button('pick',letters[j]+'　'+s,j,'choice '+(j===n?'on':''))).join('')}
- ${n!=null?`<div class=callout>${n===target?'这与目标吻合。':'再看一次目标。'+choices[target]+'，是这里更值得试的方案。'}${t}</div><div class=row>${button('replay','回到微课 '+mm(sec),sec,'min')}${Object.keys(st.answers).length===test.length?button('toOrder','写一句导演口令 →','','primary min'):button('question','下一题 →',i===7?test.findIndex((_,j)=>st.answers[j]==null):i+1,'primary min')}</div>`:'<small>先选。反馈针对这一镜的指定目标。</small>'}<div class='row mt'>${button('compare','自己换个镜头看 ↗',i,'min')}</div></div></div><hr>`
+ ${n!=null?`<div class=callout>${n===target?'这与目标吻合。'+t:'↺ 再试一次。你选的画面能直接证明题目要的信息吗？'}</div>${n!==target?'<details><summary>看提示再改选</summary><p>'+t+'</p></details>':''}<div class=row>${button('replay','回到微课 '+mm(sec),sec,'min')}${next==null?button('toOrder','记下三个时刻 →','','primary min'):next===i?'<small>请直接改选上面的方案。</small>':button('question','下一道待练题 →',next,'primary min')}</div>`:'<small>先选。反馈针对这一镜的指定目标。</small>'}<div class='row mt'>${button('compare','自己换个镜头看 ↗',i,'min')}</div></div></div><hr>`
 }
 function filmState(i){
  const id=prompts[i][0]
@@ -481,7 +497,7 @@ function review(){
  <div id=mymarks class=muted></div>
  <hr><div class=sublabel>02　记录第一遍</div><div class=row>${['我先自查','初看者试映'].map((t,i)=>button('source',t,i,st.source===i?'on':'')).join('')}</div><div id=feedbackBox>${field(st.source?'guestQuote':'quote')}</div><small>两种记录分开保存。等对方复述完，再问哪个动作让他有了这个判断。</small></div>
  <div class=panel><div class=sublabel>03　按问题回去修一次</div><h3>最早在哪里没跟上？</h3>
- <details><summary>按问题找对应练习</summary><div class=row>${[[2,'看不清位置'],[3,'动作被切断'],[4,'线索太早揭晓'],[5,'没看懂她为什么折返'],[6,'结尾情绪不明']].map(([j,s])=>button('step',s,j,'min')).join('')}</div></details>${field('fix')+field('after')}<small>可以保留没采纳的意见。写明你希望留下的疑问，同时让观众看懂了哪件事。</small><hr>${button('export','下载今天的导演手记 ↓','','min')}</div></div>`
+ <details><summary>按问题找对应练习</summary><div class=row>${[[2,'看不清位置'],[3,'动作被切断'],[4,'线索太早揭晓'],[5,'没看懂她为什么折返'],[6,'结尾情绪不明']].map(([j,s])=>button('step',s,j,'min')).join('')}</div></details>${field('fix')+field('after')+field('transfer')}<small>可以保留没采纳的意见。写明你希望留下的疑问，同时让观众看懂了哪件事。</small><hr>${button('export','下载今天的导演手记 ↓','','min')}</div></div>`
 }
 function localVideo(){
  $('projector').innerHTML=ownurl?`<video playsinline controls id=localv src="${ownurl}"></video><div class="row mt">${button('cleanView','只放影片','','min')+button('point','在这里打点','','min')+button('quiet','静音或恢复','','min')+button('own','换一条视频','','min')}</div>`:'<p class=note>选择刚导出的《出门》或自己的杯子戏。打点只在本地记录文件名和秒数。</p>'
@@ -504,7 +520,7 @@ function journal(){
  course.forEach(([name,t,m,,k,tasks],i)=>{
  lines.push('## '+num(i+1)+' '+name,remaining(i),...tasks.map(([min,v],j)=>'- ['+(st.assign[i+'-'+j]?'x':' ')+'] '+v+'　'+min+' 分钟'))
  if(st.sub[k])lines.push(st.sub[k].note)
- if(i===1){test.forEach(([_,q,c,a],j)=>{if(st.answers[j]!=null)lines.push(q+'　我的选择　'+c[st.answers[j]])})}
+ if(i===1){lines.push('新版选镜　'+correctCount()+' / 8 达标');test.forEach(([_,q,c,a],j)=>{if(st.answers[j]!=null)lines.push(q+'　我的选择　'+c[st.answers[j]])})}
  if(i===4)prompts.forEach(([id,t])=>{if(st.marks[id]!=null)lines.push(t+'　'+st.marks[id].toFixed(2)+' s')})
  if(i===6)lines.push('分镜　'+'AB'[st.edition]+' 版　'+st.lengths.map((a,j)=>st.poster[j]?a+' 秒':'未画').join(' → '),st.otherMiddle?.photo?'另一版已另存中间一镜。':'另一版待练。')
  if(i===7)lines.push(...st.todo)
@@ -577,8 +593,8 @@ document.addEventListener('click',ev=>{
  case 'viewed':viewed();break
  case 'seek':jump(n);break
  case 'replay':jump(n);src.scrollIntoView({block:'center'});break
- case 'pick':st.answers[st.quiz]=n;quiz();$('quiz').querySelector('.callout')?.scrollIntoView({block:'center'});break
- case 'toOrder':{const box=document.querySelector('[data-text="order"]');box.scrollIntoView({block:'center'});box.focus({preventScroll:true});break}
+ case 'pick':st.firstTry[st.quiz]??=n;st.answers[st.quiz]=n;quiz();$('quiz').querySelector('.callout')?.scrollIntoView({block:'center'});break
+ case 'toOrder':{const box=document.querySelector('[data-text="notice"]');box.scrollIntoView({block:'center'});box.focus({preventScroll:true});break}
  case 'question':st.quiz=n;quiz();$('quiz').scrollIntoView({block:'start'});break
  case 'transfer':whichFilm=n;render(false);$('task').scrollIntoView({block:'start'});break
  case 'mark':src.pause();st.marks[v]=src.currentTime;marked();updateFilms();$('marked').scrollIntoView({block:'center'});break
@@ -628,7 +644,17 @@ $('importer').onchange=async e=>{
  finally{e.target.value=''}
 }
 const queryFirst=new URLSearchParams(location.search),dayTime=[6,7,8].includes(+queryFirst.get('h'))?+queryFirst.get('h'):7
-if(queryFirst.has("embedded"))document.documentElement.classList.add("embedded")
+if(queryFirst.has("embedded")){
+ document.documentElement.classList.add("embedded")
+ try{
+  const retry=sessionStorage.getItem('nextscene.revisit')
+  if(/^[0-7]$/.test(retry||'')&&queryFirst.get('p')==='1'){
+    st.quiz=Number(retry)
+    sessionStorage.removeItem('nextscene.revisit')
+    setTimeout(()=>{document.querySelector('.watch-secondary')?.click();$('quiz')?.scrollIntoView({block:'start'})},350)
+  }
+ }catch{}
+}
 if(dayTime!==7){
  let m=dayTime===6?[20,45,50,50,35,75,55,30]:[20,55,65,65,50,95,85,45]
  for(let j=0;j<8;j++){

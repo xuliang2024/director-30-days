@@ -132,7 +132,12 @@ export function toggleAuto() {
   else if (state.status !== 'playing' && state.status !== 'loading') replay()
 }
 function cue(label, ...queue) {
-  const lines = queue.filter((key) => key && script[key])
+  // Reuse recorded instructions only when they still fit this exercise.
+  const lines = queue
+    .map((key) =>
+      ['q11-1', 'q23-2', 'q30-0'].includes(key) ? 'readGoal' : key === 'why29' ? 'feedback' : key,
+    )
+    .filter((key) => key && script[key])
   if (!lines.length) return
   silence()
   update({ queue: lines, label })

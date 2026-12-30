@@ -1,3 +1,4 @@
+import { StudyGuide, QuizReview } from './StudyGuide'
 import VoiceCoach from './VoiceCoach'
 import React, { useLayoutEffect, useRef } from 'react'
 import {
@@ -30,9 +31,9 @@ const required = [
   '看完示范片或确认已看过',
   '留两张对照画面，写一处变化',
   '排出一条连贯的动作线',
-  '看完三道题的反馈',
+  '订正三道题，写清选镜依据',
   '保存两版，写下剪辑取舍',
-  '至少做三格，记录成果并确认已实作',
+  '做三格，记录成果与实作验证',
   '填写预测、原话、改法和结果，再确认复看',
 ]
 
@@ -189,7 +190,7 @@ function ExerciseHost() {
 function FirstDay({ hours, part }) {
   const frame = useRef(null),
     observer = useRef(null)
-  const src = useRef(`day1.html?embedded=1&h=${hours}&p=${part}&task=3`)
+  const src = useRef(`day1.html?embedded=1&h=${hours}&p=${part}&task=4`)
   useLayoutEffect(() => () => observer.current?.disconnect(), [])
   function resize() {
     const el = frame.current,
@@ -311,13 +312,47 @@ function LessonFocus({ day, part, steps }) {
 }
 
 function Exercise({ day, part }) {
+  const pending = day === 30 && part === 7 ? c.missingProduction() : null
   const complete = c.gates(day)[part],
     steps = checklist(part, c.rec(day), day),
-    missing = steps.find(([done]) => !done)
+    missing = steps.find(([done]) => !done) || (pending ? [false, '核对毕业片记录', '#submission'] : null)
   return (
     <>
       {![0, 1, 4].includes(part) && <LessonFocus day={day} part={part} steps={steps} />}
       {part === 1 ? <Film day={day} /> : <ExerciseHost />}
+      {day === 30 && part === 7 && (
+        <div id="submission" className="grading">
+          <div className="bar">
+            <h3>毕业片提交检查</h3>
+            <button className="s" onClick={c.openStages}>
+              看七份记录
+            </button>
+          </div>
+          {pending ? (
+            <>
+              <p className="note">最后一节须集齐第 24–30 天的制作记录。第 {pending} 天还需补充。</p>
+              <p>{c.capstoneStatus(pending).proof}</p>
+              <button
+                className="primary mt"
+                onClick={() =>
+                  c.go(pending, pending === 29 && c.capstoneStatus(29).proof.includes('第 8 节') ? 7 : 6)
+                }
+              >
+                补第 {pending} 天的记录 →
+              </button>
+            </>
+          ) : (
+            <p>
+              ✓ 七份记录已齐 · {c.capstoneStatus(30).summary}。
+              {c.rec(30).checks.diagnosis === 4
+                ? '自查已记，仍待初看者试映。'
+                : '请核对观众原话与三处时间码。'}
+            </p>
+          )}
+        </div>
+      )}
+      {part === 4 && <QuizReview day={day} />}
+      <StudyGuide day={day} part={part} />
       <div className="guided-plan">
         <Practice day={day} part={part} />
       </div>
@@ -333,7 +368,7 @@ function Exercise({ day, part }) {
               pointTo(missing?.[2] || '#stage')
             }}
           >
-            {required[part]}　↑
+            {missing?.[1] || required[part]}　↑
           </button>
         )}
         <div className="actions">
@@ -408,6 +443,7 @@ export default function Classroom({ session }) {
       {d === 1 ? (
         <>
           <FirstDay hours={hours} part={part} />
+          <StudyGuide day={1} part={part} />
           {part === 7 && (
             <div className="actions first-end">
               <button onClick={() => c.nav('#works')}>作品与手记</button>

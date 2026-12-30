@@ -1,3 +1,4 @@
+import { EvidenceBoard } from './StudyGuide'
 import React, { useState } from 'react'
 import {
   ArrowRight,
@@ -43,6 +44,7 @@ export function Progress() {
           </section>
         ))}
       </div>
+      <EvidenceBoard />
       <div className="between">
         <h2>训练日历</h2>
         <button className="plain gold" onClick={() => c.go(c.resumeDay())}>
